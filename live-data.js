@@ -158,6 +158,9 @@
     } else {
       setStatus('live', 'EA FC CANLI VER\u0130 BA\u011eLANTISI', detail);
     }
+    // Newspaper uses exactly this verified EA snapshot: no second request or extra deployment.
+    window.__newkankaClubSnapshot = { snapshot, stale };
+    window.dispatchEvent(new CustomEvent('newkanka:club-data', { detail: { snapshot, stale } }));
   }
 
   if (allPlayersButton) {
