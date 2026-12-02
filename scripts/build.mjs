@@ -1,0 +1,11 @@
+import { cp, mkdir, readdir, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+const root = process.cwd();
+const dst = join(root, 'dist');
+await mkdir(dst, { recursive: true });
+const names = ['_routes.json', 'index.html', 'live-data.js', 'stadium.jpg', ...Array.from({ length: 6 }, (_, i) => `player-${i + 1}.jpg`)];
+for (const name of names) {
+  await stat(join(root, name));
+  await cp(join(root, name), join(dst, name));
+}
+console.log(`Built ${names.length} public files into dist/`);
