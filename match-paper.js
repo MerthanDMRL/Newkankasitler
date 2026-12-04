@@ -28,7 +28,7 @@ function markupCover(i) {
     `<button class="paper-open" data-paper-id="${esc(i.id)}">GAZETEYİ OKU <span aria-hidden="true">↗</span></button>`+
     `</div><div class="paper-scorebox"><span>MAÇ SONU</span><div class="paper-scoreline">${i.goals}<b>:</b>${i.conceded}</div>`+
     `<span>NEWKANKASITLE</span><strong>vs</strong><span>${esc(i.opponent)}</span></div></div>`+
-    `<div class="paper-footline"><span>GERÇEK SKOR · KURGUSAL KULİS</span><span>ÜCRETSİZ OTOMATİK BASKI</span></div>`;
+    `<div class="paper-footline"><span>TARAFTARIN NABZI</span><span>MAÇ SONU ÖZEL</span></div>`;
 }
 function markupCard(i, n) {
   return `<article class="paper-article-card ${resultClass(i)}"><div class="paper-card-meta"><span>SAYI ${String(n+1).padStart(2,'0')}</span><span>${esc(i.date)}</span></div>`+
@@ -49,7 +49,7 @@ function render() {
   count.textContent = `${selected.length} / ${issues.length} SAYI`;
   cards.innerHTML = selected.length ? selected.map((i)=>markupCard(i, issues.indexOf(i))).join(''):
     `<div class="paper-empty">Bu kategoride kayıtlı maç bulunamadı.</div>`;
-  state.textContent = live ? `EA verilerinden üretildi · son ${issues.length} maç` : `ÖRNEK BASKI · Son doğrulanmış maç kayıtları`;
+  state.textContent = live ? `SON ${issues.length} MAÇ · GÜNCEL SAYILAR` : `SON MAÇLAR · ÖNCEKİ SAYILAR`;
 }
 function setEditionData(snapshot, {stale=false, demo=false}={}) {
   if (!snapshot || !Array.isArray(snapshot.matches)) return;

@@ -37,30 +37,30 @@ export function makeEdition(raw) {
     category='FARKLI GALİBİYET';
     title = choose([`${opponent.toLocaleUpperCase('tr-TR')} KARŞISINDA GOL YAĞMURU!`, `RAKİBE ${goals} GOLLÜK TARİFE!`, 'SKOR TABELASI MESAİYE KALDI!'], id);
     lead = `Newkankasitle, ${opponent} karşısında ${score} kazandı. Fark ${goals-conceded} gole çıktı; skor tabelası gecenin en çalışkan ismi oldu.`;
-    note = 'Hayalî yönetim toplantısının tek gündemi: “Bunu yanlışlıkla mı başardık, tekrarını yapabilecek miyiz?”';
+    note = 'Tribün gündemi tek soru: “Bunu nasıl yaptık, tekrarını yapabilecek miyiz?”';
   } else if (result==='G') {
     category='GALİBİYET';
     title = choose(['3 PUAN GELDİ, SOYUNMA ODASI ŞENLENDİ!', 'SON DÜDÜK GELDİ, KANKALARIN KEYFİ YERİNE GELDİ!', 'GALİBİYET VAR, AÇIKLAMA YOK: İŞTE TAM İSTEDİĞİMİZ GİBİ!'], id);
-    lead = `Newkankasitle, ${opponent} ile oynadığı maçı ${score} kazandı. Skor konuşuyor, hayalî basın sözcüsü hâlâ cümle arıyor.`;
-    note = conceded===0 ? 'Kaleye kilit vurulmuş: rakip gol bulamadı. Anahtarın kimde olduğu kulüp sırrı.' : 'Fark az ama sevinç büyük. Maç sonunda taktik tahtasının üstüne “yeter ki üç puan gelsin” yazıldığı iddia ediliyor (tabii ki şaka).';
+    lead = `Newkankasitle, ${opponent} ile oynadığı maçı ${score} kazandı. Skor konuşuyor, herkes aynı maçın tekrarını istiyor.`;
+    note = conceded===0 ? 'Kaleye kilit vurulmuş: rakip gol bulamadı. Anahtarın kimde olduğu kulüp sırrı.' : 'Fark az ama sevinç büyük. Maç sonunun tek sloganı: “Yeter ki üç puan gelsin!”';
   } else if (result==='B') {
     category='BERABERLİK';
     title = choose(['PUANLAR PAYLAŞILDI, MUHABBET PAYLAŞILAMADI!', 'BİRER PUAN, BİN TANE MAÇ SONU YORUMU!', 'BERABERLİK GELDİ: TARTIŞMA UZATMAYA GİTTİ!'], id);
     lead = `Newkankasitle ile ${opponent}, ${score} berabere kaldı. Tabelada eşitlik var; maç sonu şakaları için aynı şeyi söyleyemiyoruz.`;
-    note = goals===0 ? 'İki kale de gole kapandı. Kulüp kulislerinde “şut butonu neredeydi?” sorusuna cevap aranıyor.' : 'Herkes puanı bölüştü; hayalî basın toplantısında mikrofon yine el değiştirmedi.';
+    note = goals===0 ? 'İki kale de gole kapandı. Kulüp kulislerinde “şut butonu neredeydi?” sorusuna cevap aranıyor.' : 'Herkes puanı bölüştü; tribünde kimin haklı olduğu hâlâ tartışılıyor.';
   } else if (conceded-goals>=3) {
     category='AĞIR MAĞLUBİYET';
     title = choose(['SAVUNMANIN KAPISI BUGÜN AÇIK KALDI!', 'SKOR SERT, SOHBET DAHA SERT!', 'BU MAÇI UNUTMAK İÇİN YENİ MAÇ GEREK!'], id);
-    lead = `${opponent} karşısında ${score} kaybettik. ${conceded} gol yenince savunma grubuna hayalî bir “kapı kontrolü” listesi gönderildi.`;
-    note = 'Kurgusal teknik heyet mesajı: “Skoru değil, bundan sonra ne yapacağımızı konuşalım. Şaka yapacaksanız sıraya girin.”';
+    lead = `${opponent} karşısında ${score} kaybettik. ${conceded} gol yenince kalede “giriş çıkış kontrolü” isteniyor.`;
+    note = 'Tribün yorumu kısa: “Sıradaki maçta kaleyi de hatırlayalım.”';
   } else {
     category='MAĞLUBİYET';
     title = choose(['ÜÇ PUAN KAÇTI, BAHANELER TAM KADRO!', 'SON DÜDÜK, UZUN TARTIŞMA!', 'SKOR İSTEDİĞİMİZ GİBİ DEĞİL, ŞAKALAR YERİNDE!'], id);
-    lead = `Newkankasitle, ${opponent} karşısında ${score} mağlup oldu. Maç bitti ama hayalî taktik değerlendirmesi yeni başlıyor.`;
-    note = goals===0 ? 'Takım tabelayı bu kez değiştiremedi. Espri masasına “golü bir sonraki maça sakladık” açıklaması geldi.' : 'Yakın geçen mücadelenin ardından “bir sonraki maçta işler değişecek” sözü kurgusal kulislerde yeniden gündemde.';
+    lead = `Newkankasitle, ${opponent} karşısında ${score} mağlup oldu. Maç bitti ama taktik tartışması yeni başlıyor.`;
+    note = goals===0 ? 'Takım tabelayı bu kez değiştiremedi. Espri masasına “golü bir sonraki maça sakladık” açıklaması geldi.' : 'Yakın geçen mücadelenin ardından “bir sonraki maçta işler değişecek” cümlesi tribünde yeniden gündemde.';
   }
   const fact = `EA maç kaydı: Newkankasitle ${goals}–${conceded} ${opponent}. ${date}.`;
-  const paragraphs = [lead, note, `MAÇIN RAKAMLARI — ${fact}`, 'Editör notu: Rakip, skor ve tarih EA verisinden alınır. Mizahi yönetim açıklamaları ve kulisler kurmacadır. EA bu bağlantıda maçın golcülerini veya dakika dakika olaylarını sağlamadığı için oyuncu bazlı özel iddia üretilmez.'];
+  const paragraphs = [lead, note, `MAÇIN RAKAMLARI — ${fact}`];
   return { id, date, timestamp:number(raw.timestamp) ?? 0, opponent, goals, conceded, score, result, category, title, lead, paragraphs, dnf };
 }
 

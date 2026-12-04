@@ -1,7 +1,5 @@
 {
   "version": 1,
-  "include": [
-    "/api/club"
-  ],
+  "include": ["/api/club", "/api/tribun"],
   "exclude": []
 }

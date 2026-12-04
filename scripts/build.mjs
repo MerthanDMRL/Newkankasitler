@@ -3,7 +3,7 @@ import { join } from 'node:path';
 const root = process.cwd();
 const dst = join(root, 'dist');
 await mkdir(dst, { recursive: true });
-const names = ['_routes.json', 'index.html', 'live-data.js', 'match-paper.js', 'newspaper-engine.mjs', 'stadium.jpg', ...Array.from({ length: 6 }, (_, i) => `player-${i + 1}.jpg`)];
+const names = ['_routes.json', 'index.html', 'live-data.js', 'match-paper.js', 'tribun.js', 'tribun-engine.mjs', 'newspaper-engine.mjs', 'stadium.jpg', ...Array.from({ length: 6 }, (_, i) => `player-${i + 1}.jpg`)];
 for (const name of names) {
   await stat(join(root, name));
   await cp(join(root, name), join(dst, name));

@@ -7,7 +7,9 @@ test('5-0 clean sheet produces a win issue containing only grounded scores',()=>
  assert.equal(a.result,'G');
  assert.equal(a.score,'5–0');
  assert.match(a.lead, /5–0/);
- assert.match(a.paragraphs.at(-1), /kurmacadır/);
+ assert.match(a.paragraphs.at(-1), /5–0/);
+ assert.equal(a.paragraphs.length, 3);
+ assert.doesNotMatch(a.paragraphs.join(' '), /kurgusal|hayalî|editör notu/i);
 });
 test('loss, draw and abandoned matches have distinct category',()=>{
  assert.equal(makeEdition(make('b',0,5)).result,'M');
