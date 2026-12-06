@@ -18,6 +18,7 @@ let live = false;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeId = value => String(value ?? '').replace(/[^0-9A-Za-z_-]/g,'');
 
+function drama(i) { return i.result==='G' && i.goals-i.conceded>=3 ? 'big-win' : i.result==='M' && i.conceded-i.goals>=3 ? 'big-loss' : 'regular'; }
 function resultClass(i) { return i.result==='G'?'paper-win':i.result==='M'?'paper-loss':i.result==='B'?'paper-draw':'paper-dnf'; }
 function resultName(i) { return i.result==='G'?'GALİBİYET':i.result==='M'?'MAĞLUBİYET':i.result==='B'?'BERABERLİK':'DNF'; }
 function markupCover(i) {
@@ -31,7 +32,7 @@ function markupCover(i) {
     `<div class="paper-footline"><span>TARAFTARIN NABZI</span><span>MAÇ SONU ÖZEL</span></div>`;
 }
 function markupCard(i, n) {
-  return `<article class="paper-article-card ${resultClass(i)}"><div class="paper-card-meta"><span>SAYI ${String(n+1).padStart(2,'0')}</span><span>${esc(i.date)}</span></div>`+
+  return `<article class="paper-article-card ${resultClass(i)} ${drama(i)}"><div class="paper-card-meta"><span>SAYI ${String(n+1).padStart(2,'0')}</span><span>${esc(i.date)}</span></div>`+
     `<div class="paper-card-score"><b>NEWKANKASITLE</b> <strong>${i.score}</strong><b>${esc(i.opponent)}</b></div>`+
     `<span class="paper-card-tag">${esc(i.category)}</span><h4>${esc(i.title)}</h4><p>${esc(i.lead)}</p>`+
     `<button type="button" data-paper-id="${esc(i.id)}" class="paper-link">HABERİN TAMAMINI OKU <span aria-hidden="true">↗</span></button></article>`;
@@ -45,6 +46,10 @@ function render() {
     return;
   }
   cover.innerHTML = markupCover(issues[0]);
+  cover.dataset.matchMood = issues[0].result;
+  cover.dataset.drama = drama(issues[0]);
+  const shell = document.querySelector('.paper-shell');
+  if (shell) { shell.dataset.matchMood = issues[0].result; shell.dataset.drama = drama(issues[0]); }
   const selected = activeFilter==='ALL' ? issues : issues.filter(i=>i.result===activeFilter);
   count.textContent = `${selected.length} / ${issues.length} SAYI`;
   cards.innerHTML = selected.length ? selected.map((i)=>markupCard(i, issues.indexOf(i))).join(''):
@@ -64,6 +69,8 @@ function openEdition(id, changeUrl = true) {
   const issue = issues.find(i=>i.id===String(id));
   if (!issue) return;
   activeIssue = issue;
+  const dialog = paperModal.querySelector('.paper-dialog');
+  if (dialog) dialog.dataset.matchMood = issue.result;
   paperModalLabel.textContent = `KANKA SPOR · ${resultName(issue)} · ${issue.date}`;
   paperModalTitle.textContent = issue.title;
   paperModalBody.innerHTML = `<div class="paper-dialog-score">NEWKANKASITLE <b>${issue.goals} : ${issue.conceded}</b> ${esc(issue.opponent)}</div>`+

@@ -57,22 +57,49 @@
     const container = document.getElementById('players');
     if (!container) return;
     const list = expanded ? members : members.slice(0, 4);
-    container.innerHTML = list.map(player => {
-      const name = text(player.name);
-      const overall = asNumber(player.overall);
-      const rt = asNumber(player.rating);
-      const headline = overall !== null ? display(overall) : rt !== null ? display(rt, 1) : '\u2014';
-      const badge = overall !== null ? 'OVERALL' : 'ORT. RATING';
-      const positions = { 'forward': 'H\u00dcCUM', 'midfielder': 'ORTA SAHA', 'defender': 'DEFANS', 'goalkeeper': 'KALE' };
-      const position = positions[String(player.position || '').toLowerCase()] || String(player.position || 'OYUNCU');
-      return `<article class="player"><div class="player-top"><div class="type">EA / ${badge}</div>` +
-        `<strong>${text(headline)}</strong><span>${text(position)}</span></div>` +
-        `<div class="player-bottom"><h3>${name}</h3><div class="player-stats">` +
-        `<div><strong>${display(player.played)}</strong><small>MA\u00c7</small></div>` +
-        `<div><strong>${display(player.goals)}</strong><small>GOL</small></div>` +
-        `<div><strong>${display(player.assists)}</strong><small>AS\u0130ST</small></div></div></div></article>`;
-    }).join('') || '<p class="muted">Bu sezon i\u00e7in oyuncu istatisti\u011fi bulunamad\u0131.</p>';
+    container.innerHTML = list.map((player, i) => window.makeNewkankaPlayerCard(player, i)).join('') || '<p class="muted">Bu sezon için oyuncu istatistiği bulunamadı.</p>';
     if (allPlayersButton) allPlayersButton.hidden = expanded || members.length <= 4;
+  }
+
+  function renderHeroOverview(overall) {
+    if (!overall || typeof overall !== 'object') return;
+    const ids = ['heroGames', 'heroWins', 'heroGoals'];
+    [overall.played, overall.wins, overall.goals].forEach((val, i) => {
+      const el = document.getElementById(ids[i]);
+      if (el && asNumber(val) !== null) el.textContent = display(val);
+    });
+  }
+
+  function renderHeroMatch(matches) {
+    if (!Array.isArray(matches)) return;
+    const score = document.getElementById('heroLastScore');
+    const opponent = document.getElementById('heroOpponent');
+    const status = document.getElementById('heroMatchStatus');
+    const date = document.getElementById('heroMatchDate');
+    const form = document.getElementById('heroLastFive');
+    const formSummary = document.getElementById('heroFormSummary');
+    if (!score || !form) return;
+    const latest = matches[0];
+    if (latest) {
+      score.textContent = `${display(asNumber(latest.goals))} : ${display(asNumber(latest.conceded))}`;
+      opponent.textContent = String(latest.opponent || 'Rakip takım');
+      if (status) { status.textContent = latest.result === 'G' ? 'GALİBİYET' : latest.result === 'B' ? 'BERABERLİK' : latest.result === 'M' ? 'MAĞLUBİYET' : 'SONUÇLANDI'; }
+      if (date) date.textContent = `SON MAÇ · ${matchTime(latest.timestamp)}${latest.dnf ? ' · DNF' : ''}`;
+      const board=document.querySelector('.hero-board');
+      if (board) board.dataset.result = ['G','B','M'].includes(latest.result) ? latest.result : 'X';
+    } else {
+      score.textContent = '— : —';
+      opponent.textContent = 'Maç bekleniyor';
+      if (status) status.textContent = 'KAYIT YOK';
+    }
+    const five = matches.slice(0, 5);
+    if (formSummary) formSummary.textContent = `${five.filter(x=>x.result==='G').length}G / ${five.filter(x=>x.result==='B').length}B / ${five.filter(x=>x.result==='M').length}M`;
+    form.innerHTML = five.length ? five.map(m => {
+      const result = ['G','B','M'].includes(m.result) ? m.result : '?';
+      const meaning = result==='G'?'Galibiyet':result==='B'?'Beraberlik':result==='M'?'Mağlubiyet':'Sonuç bilinmiyor';
+      const tooltip=`${meaning} · ${m.goals ?? '?'}-${m.conceded ?? '?'} · ${m.opponent || 'Rakip'}`;
+      return `<div class="hero-form-item" data-result="${result}" title="${text(tooltip)}" aria-label="${text(tooltip)}">${result}</div>`;
+    }).join('') : '<span class="hero-form-empty">Henüz maç kaydı yok.</span>';
   }
 
   function renderMatches(matches) {
@@ -204,7 +231,8 @@
       renderMVP(members);
     }
     renderOverview(overall, members ? members.length : null);
-    if (matches) { renderMatches(matches); renderFormGraph(matches); }
+    renderHeroOverview(overall);
+    if (matches) { renderMatches(matches); renderFormGraph(matches); renderHeroMatch(matches); }
     const errors = Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
     const hasData = [overall, members, matches].some(v => v !== null && v !== undefined);
     if (!hasData) throw new Error('EA data missing');

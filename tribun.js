@@ -24,20 +24,44 @@ if(root){
       (Date.parse(b.createdAt||'')||0)-(Date.parse(a.createdAt||'')||0)).slice(0,12);
     return {posts,comments};
   }
+  const fanHandles={
+    'KargaFanı':'@karganintribunu',
+    "Silentparadisse'ye Aşığım":'@silentsevdalisi',
+    'VARdaUyuyan':'@vardauyuyan',
+    'PasDilencisi':'@pasdilencisi',
+    'KaleArkasındanBiri':'@kalearkasindabiri',
+    'GolüGörmeyenGöz':'@golugormeyen',
+  };
+  const hashName=author=>Array.from(String(author||'')).reduce((a,x)=>(Math.imul(a,31)+x.charCodeAt(0))>>>0,7);
+  function accountHandle(author){
+    if(fanHandles[author]) return fanHandles[author];
+    const latin=String(author||'taraftar').toLowerCase().replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9_]/g,'').slice(0,25);
+    return '@'+(latin||'taraftar');
+  }
+  function avatar(author, type){
+    const initials=Array.from(String(author||'NK')).slice(0,2).join('').toLocaleUpperCase('tr-TR');
+    if(type!=='community') {
+      const number=hashName(author)%6+1;
+      return `<img class="kt-avatar kt-avatar-photo" src="./player-${number}.jpg" alt="" loading="lazy" />`;
+    }
+    const color=hashName(author)%5;
+    return `<span class="kt-avatar kt-avatar-person kt-avatar-shade-${color}" aria-hidden="true">${esc(initials)}</span>`;
+  }
   function render(){
     const {posts,comments}=fullList();
     els.counter.textContent=`${posts.length} paylaşım · ${comments.length} yorum`;
     els.feed.innerHTML=posts.map((p,i)=>{
-      const letters=Array.from(String(p.author||'K').trim()).slice(0,2).join('').toUpperCase();
       const replies=comments.filter(c=>c.parentId===p.id).sort((a,b)=>Date.parse(a.createdAt||'')-Date.parse(b.createdAt||''));
       const showReply=(openReply===p.id);
-      const label=p.type==='match'?'⚽ Maç sonrası':p.type==='editorial'?'🏟️ Tribün':'🗣️ Taraftar paylaşımı';
-      return `<article class="k-tweet ${i===0?'pinned':''}" data-post-id="${esc(p.id)}"><div class="kt-header"><div class="kt-avatar" aria-hidden="true">${esc(letters)}</div>`+
-       `<div class="kt-author"><strong>${esc(p.author)}</strong><small>${label}</small></div>`+
-       `<div class="kt-date">${esc(localDate(p.createdAt))}</div></div><p class="kt-body">${esc(p.body)}</p>`+
-       `<div class="kt-actions"><button type="button" data-reply-to="${esc(p.id)}">💬 ${replies.length} yorum ${showReply?'▴':'▾'}</button><span>${p.type==='community'?'⏳ 15 gün':'⚡ Kanka akışı'}</span></div>`+
-       `<div class="kt-replies" ${showReply?'':'hidden'}>${replies.slice(-15).map(c=>`<div class="kt-reply"><strong>${esc(c.author)}</strong><span>${esc(c.body)}</span></div>`).join('')}`+
-       `<form class="kt-reply-form" data-reply-form="${esc(p.id)}"><input name="replyBody" required minlength="3" maxlength="240" placeholder="Bu paylaşıma yorum yaz…" aria-label="Yorumun"/><button type="submit">Yorumla</button></form></div></article>`;
+      const label=p.type==='match'?'MAÇ SONU':p.type==='editorial'?'TRİBÜN HESABI':'TAKIM PAYLAŞIMI';
+      return `<article class="k-tweet ${i===0?'pinned':''}" data-post-id="${esc(p.id)}">`+
+       `<div class="kt-layout"><div class="kt-avatar-slot">${avatar(p.author,p.type)}</div><div class="kt-content">`+
+       `<div class="kt-header"><div class="kt-author"><strong>${esc(p.author)}</strong><small>${esc(accountHandle(p.author))}</small></div><time class="kt-date">${esc(localDate(p.createdAt))}</time></div>`+
+       `<div class="kt-type">${label}</div><p class="kt-body">${esc(p.body)}</p>`+
+       `<div class="kt-actions"><button type="button" data-reply-to="${esc(p.id)}" aria-expanded="${showReply}">◌ <b>${replies.length}</b> Yorum</button>`+
+       `<button type="button" data-share-id="${esc(p.id)}">↗ Paylaş</button><span>${p.type==='community'?'15 GÜN AKIŞTA':'KANKA FAN KULÜBÜ'}</span></div>`+
+       `<div class="kt-replies" ${showReply?'':'hidden'}>${replies.slice(-15).map(c=>`<div class="kt-reply"><span class="kt-reply-avatar">${esc(Array.from(String(c.author||'K')).slice(0,1).join('').toLocaleUpperCase('tr-TR'))}</span><div><strong>${esc(c.author)}</strong><p>${esc(c.body)}</p></div></div>`).join('')}`+
+       `<form class="kt-reply-form" data-reply-form="${esc(p.id)}"><input name="replyBody" required minlength="3" maxlength="240" placeholder="Yorumunu yaz…" aria-label="Yorumun"/><button type="submit">GÖNDER ↗</button></form></div></div></div></article>`;
     }).join('');
   }
   function status(message,kind='info'){
@@ -81,6 +105,17 @@ if(root){
     await submit({author,body,parentId:null});
   });
   els.feed.addEventListener('click',event=>{
+    const share=event.target.closest('[data-share-id]');
+    if(share){
+      const post=fullList().posts.find(p=>p.id===share.dataset.shareId);
+      if(post){
+        const content=`${post.author}: ${post.body}\nhttps://newkankasitler.pages.dev/#tribun-akisi`;
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(content).then(()=>status('Paylaşım metni kopyalandı.','ok')).catch(()=>window.prompt('Paylaşım metnini kopyala:',content));
+        }else window.prompt('Paylaşım metnini kopyala:',content);
+      }
+      return;
+    }
     const button=event.target.closest('[data-reply-to]');
     if(!button)return;
     openReply=openReply===button.dataset.replyTo?null:button.dataset.replyTo;
