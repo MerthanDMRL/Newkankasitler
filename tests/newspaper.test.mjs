@@ -34,3 +34,31 @@ test('malformed matches do not inject HTML into titles via pure engine',()=>{
  assert.ok(a.lead.includes('<img'));
  // HTML escaping is performed at all render boundaries in match-paper.js.
 });
+
+test('headline library has fresh variants for every type of result', async () => {
+  const { HEADLINES } = await import('../newspaper-engine.mjs');
+  assert.ok(Object.keys(HEADLINES).length >= 10);
+  for (const [kind, variants] of Object.entries(HEADLINES)) {
+    assert.ok(variants.length >= 8, `${kind} needs numerous headlines`);
+    assert.equal(new Set(variants).size, variants.length, `${kind} contains duplicate headlines`);
+  }
+  const headlines = Object.values(HEADLINES).flat();
+  assert.ok(headlines.length >= 100);
+});
+
+test('different EA score patterns select the intended newspaper category', () => {
+  const cases = [
+    [5,0,'FARKLI GALİBİYET'],[1,0,'GOL YEMEDEN GALİBİYET'],
+    [4,3,'GOL DÜELLOSU'],[2,1,'KIL PAYI GALİBİYET'],
+    [0,0,'GOLSÜZ BERABERLİK'],[3,3,'GOLLÜ BERABERLİK'],
+    [2,2,'BERABERLİK'],[0,5,'AĞIR MAĞLUBİYET'],
+    [0,2,'GOL BULAMADIK'],[1,2,'KIL PAYI MAĞLUBİYET'],
+    [1,3,'MAĞLUBİYET'],
+  ];
+  for (let i=0;i<cases.length;i++) {
+    const [goals, conceded, category] = cases[i];
+    const edition = makeEdition(make(`case${i}`,goals,conceded));
+    assert.equal(edition.category,category);
+    assert.match(edition.paragraphs.at(-1), new RegExp(`${goals}–${conceded}`));
+  }
+});

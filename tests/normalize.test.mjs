@@ -47,3 +47,32 @@ test('partial sync keeps previous data without pretending older data is new', ()
   assert.equal(snapshot.matches.length, 0);
   assert.ok(snapshot.fetched.matches);
 });
+
+test('member details expose allowed EA member-list fields and omit excluded fields', () => {
+  const [player] = normalizeMembers({ members: [{
+    name: 'Player1', gamesPlayed:'20', goals:'5', assists:'8', ratingAve:'7.4',
+    shotSuccessRate:'45', passesMade:'340', tacklesMade:'12', redCards:'1',
+    manOfTheMatch:'3', proOverall:'81', favoritePosition:'midfielder',
+    passSuccessRate:'94', tackleSuccessRate:'62', cleanSheetsDef:'9',
+    cleanSheetsGK:'2', winRate:'80',
+  }] });
+  assert.deepEqual({
+    shotSuccessRate: player.shotSuccessRate,
+    passesMade: player.passesMade,
+    tacklesMade: player.tacklesMade,
+    redCards: player.redCards,
+    motm: player.motm,
+    overall: player.overall,
+  }, {shotSuccessRate:45, passesMade:340, tacklesMade:12, redCards:1, motm:3, overall:81});
+  for (const field of ['passSuccessRate','tackleSuccessRate','cleanSheetsDef','cleanSheetsGK','winRate','passRate']) {
+    assert.equal(Object.prototype.hasOwnProperty.call(player,field), false, `${field} must not be in client data`);
+  }
+});
+
+test('missing EA stats stay null instead of inventing zero values', () => {
+  const [player] = normalizeMembers({members:[{name:'NewPlayer',gamesPlayed:'0'}]});
+  assert.equal(player.shotSuccessRate,null);
+  assert.equal(player.passesMade,null);
+  assert.equal(player.tacklesMade,null);
+  assert.equal(player.redCards,null);
+});

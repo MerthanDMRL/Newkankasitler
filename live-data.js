@@ -109,6 +109,64 @@
     }).join('');
   }
 
+
+  // All values below come from the same EA /members/stats response as the original rankings.
+  // Do not display winRate, clean sheets, passSuccessRate or tackleSuccessRate.
+  function renderPlayerDetails(members) {
+    if (!Array.isArray(members)) return;
+    const root = document.getElementById('playerStatsGrid');
+    if (!root) return;
+    const positionNames = { forward:'Hücum', midfielder:'Orta Saha', defender:'Defans', goalkeeper:'Kaleci' };
+    const amount = (value) => display(value);
+    const rate = (value) => asNumber(value) === null ? '—' : `${display(value)}%`;
+    const ordered = [...members].sort((a, b) => (b.played || 0) - (a.played || 0) || (b.goals || 0) - (a.goals || 0) || a.name.localeCompare(b.name));
+    root.innerHTML = ordered.map(player => {
+      const name = text(player.name);
+      const position = text(positionNames[String(player.position ?? '').toLowerCase()] || player.position || 'Oyuncu');
+      const initials = text(String(player.name || 'K').trim().slice(0, 1).toLocaleUpperCase('tr-TR'));
+      const stats = [
+        ['MAÇ', amount(player.played)],
+        ['GOL', amount(player.goals)],
+        ['ASİST', amount(player.assists)],
+        ['ŞUT BAŞARISI', rate(player.shotSuccessRate)],
+        ['YAPILAN PAS', amount(player.passesMade)],
+        ['MÜDAHALE', amount(player.tacklesMade)],
+        ['ORT. PUAN', display(player.rating, 1)],
+        ['MAÇIN ADAMI', amount(player.motm)],
+        ['KIRMIZI KART', amount(player.redCards)],
+      ];
+      return `<article class="player-detail-card"><div class="pd-head">`+
+        `<div class="pd-initial" aria-hidden="true">${initials}</div>`+
+        `<div class="pd-person"><strong>${name}</strong><small>${position}</small></div>`+
+        `<div class="pd-overall"><strong>${amount(player.overall)}</strong><small>GENEL GÜÇ</small></div>`+
+        `</div><div class="pd-numbers">${stats.map(([label, value]) => `<div class="pd-stat"><strong>${text(value)}</strong><small>${label}</small></div>`).join('')}</div></article>`;
+    }).join('') || '<p class="muted">EA oyuncu istatistiği bulunamadı.</p>';
+  }
+
+  function renderFormGraph(matches) {
+    if (!Array.isArray(matches)) return;
+    const root = document.getElementById('formGraph');
+    const summary = document.getElementById('formSummary');
+    if (!root) return;
+    const latest = matches.slice(0, 10);
+    const won = latest.filter(m => m.result === 'G').length;
+    const drawn = latest.filter(m => m.result === 'B').length;
+    const lost = latest.filter(m => m.result === 'M').length;
+    if (summary) summary.textContent = `Son ${latest.length} maç · ${won}G · ${drawn}B · ${lost}M`;
+    if (!latest.length) {
+      root.innerHTML = '<p class="muted">Maç kaydı bulunamadı.</p>';
+      return;
+    }
+    root.innerHTML = latest.slice().reverse().map((m, i) => {
+      const result = ['G','B','M'].includes(m.result) ? m.result : '?';
+      const height = result === 'G' ? 54 : result === 'B' ? 39 : 25;
+      const outcome = result === 'G' ? 'Galibiyet' : result === 'B' ? 'Beraberlik' : result === 'M' ? 'Mağlubiyet' : 'Sonuç bilinmiyor';
+      const label = `${outcome}, ${m.goals ?? '?'}-${m.conceded ?? '?'}, ${m.opponent || 'Rakip'}`;
+      return `<div class="form-bar" role="listitem" data-result="${result}" aria-label="${text(label)}" title="${text(label)}">`+
+        `<span style="--form-height:${height}px">${result}</span><small>${i+1}</small></div>`;
+    }).join('');
+  }
+
   function renderMVP(members) {
     if (!Array.isArray(members) || members.length === 0) return;
     const ranked = [...members].sort((a, b) => (b.motm || 0) - (a.motm || 0) || (b.goals || 0) - (a.goals || 0));
@@ -142,10 +200,11 @@
       confirmedPlayers = members;
       renderPlayers(members, playersExpanded);
       renderRankings(members);
+      renderPlayerDetails(members);
       renderMVP(members);
     }
     renderOverview(overall, members ? members.length : null);
-    if (matches) renderMatches(matches);
+    if (matches) { renderMatches(matches); renderFormGraph(matches); }
     const errors = Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
     const hasData = [overall, members, matches].some(v => v !== null && v !== undefined);
     if (!hasData) throw new Error('EA data missing');
