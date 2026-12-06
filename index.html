@@ -135,7 +135,7 @@
 @media(max-width:800px){.player-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}header .wrap{gap:10px}#nav{gap:8px}#nav a{font-size:10px}}
 @media(max-width:640px){.player-detail-grid{grid-template-columns:1fr}.player-detail-heading{display:block;margin-top:55px}.member-source{display:inline-block;margin-top:17px}.pd-stat strong{font-size:27px}.form-panel{padding:16px 12px}.form-bars{gap:5px}#nav a{font-size:16px}}
 </style>
-<link rel="stylesheet" href="./visual-v4.css" /></head><body><header><div class="wrap"><a aria-label="Ana Sayfa" class="logo" href="#ana-sayfa"><span class="brand-new">NEW</span><span class="brand-rainbow"><span>K</span><span>A</span><span>N</span><span>K</span><span>A</span><span>S</span><span>I</span></span><span class="brand-last">TLE</span></a><button aria-expanded="false" aria-label="Menüyü aç" class="menu" onclick="toggleMenu(this)">☰</button><nav id="nav" aria-label="Ana menü">
+<link rel="stylesheet" href="./visual-v4.css" /><link rel="stylesheet" href="./extras-v5.css" /></head><body><header><div class="wrap"><a aria-label="Ana Sayfa" class="logo" href="#ana-sayfa"><span class="brand-new">NEW</span><span class="brand-rainbow"><span>K</span><span>A</span><span>N</span><span>K</span><span>A</span><span>S</span><span>I</span></span><span class="brand-last">TLE</span></a><button aria-expanded="false" aria-label="Menüyü aç" class="menu" onclick="toggleMenu(this)">☰</button><nav id="nav" aria-label="Ana menü">
 <a href="#ana-sayfa"><span class="nav-symbol" aria-hidden="true">⌂</span><span class="nav-name">Ana Sayfa</span></a>
 <a href="#mac-gazetesi"><span class="nav-symbol" aria-hidden="true">▤</span><span class="nav-name">Günün Gazetesi</span></a>
 <a href="#tribun-akisi"><span class="nav-symbol" aria-hidden="true">◎</span><span class="nav-name">Sosyal Medya</span></a>
@@ -170,6 +170,11 @@
   <div class="paper-shell"><div class="paper-masthead"><div class="top"><span>NEWKANKASITLE FUTBOL KULÜBÜ</span><span>GOLÜN, REKABETİN VE TRİBÜNÜN ADRESİ</span></div>
    <strong>KANKA SPOR</strong><div class="sub">M A Ç &nbsp; S O N U &nbsp; Ö Z E L &nbsp; G A Z E T E S İ</div></div>
    <div class="paper-cover" id="paperCover"><p class="paper-loading">Yeni sayı EA verilerinden hazırlanıyor...</p></div></div>
+  <section id="pressRoom" class="press-room" aria-labelledby="pressTitle">
+    <div class="press-head"><div><span class="press-label">🎙️ CANLI YAYIN / MAÇ SONRASI</span><h3 id="pressTitle">BASIN <span>TOPLANTISI</span></h3><p>Skor kesin, sorular zor. Mikrofon uzatıldı, cevaplar geldi.</p></div><div class="press-desk-art" aria-hidden="true"><span>NK</span><div>🎙️ 🎙️ 🎙️</div></div></div>
+    <div class="press-tabs" id="pressTabs" role="group" aria-label="Basın toplantısı maçı seç"></div>
+    <div class="press-content" id="pressContent" aria-live="polite"><p class="press-wait">Maç verileri yükleniyor…</p></div>
+  </section>
   <div class="paper-toolbar"><div><span class="eyebrow goldtext">GAZETE ARŞİVİ</span><h3>ÖNCEKİ SAYILAR <small id="paperIssueCount" style="font:700 12px Inter,sans-serif;color:#aaa">0 SAYI</small></h3></div>
     <div class="paper-filters" aria-label="Maç sonucu filtreleri"><button type="button" aria-pressed="true" data-paper-filter="ALL">Tüm maçlar</button><button type="button" aria-pressed="false" data-paper-filter="G">Galibiyetler</button><button type="button" aria-pressed="false" data-paper-filter="B">Beraberlikler</button><button type="button" aria-pressed="false" data-paper-filter="M">Mağlubiyetler</button></div></div>
   <div class="paper-archive" id="paperArchive" aria-live="polite"></div>
@@ -203,7 +208,13 @@
   <div class="form-title"><b>FORM GRAFİĞİ</b><span id="formSummary">EA maçları yükleniyor…</span></div>
   <div id="formGraph" class="form-bars" role="list"><p class="muted">Son maç sonuçları bekleniyor…</p></div>
   <div class="form-legend"><span><i class="form-dot form-win"></i> Galibiyet</span><span><i class="form-dot form-draw"></i> Beraberlik</span><span><i class="form-dot form-loss"></i> Mağlubiyet</span></div>
-</div><div class="matches" id="matches"></div></div><div><div class="eyebrow">Ödül</div><h2>MVP</h2><div class="mvp"><div style="text-align:right;font-size:30px">🏆</div><div class="rating">80</div><b>ATT</b><h3>KARGAROFF</h3><div class="mvp-stats"><div><strong>11</strong><small>Gol</small></div><div><strong>2</strong><small>Asist</small></div><div><strong>19</strong><small>Maç</small></div></div><blockquote>"11 gol, 2 asist — sezonun tartışmasız yıldızı."</blockquote><div style="margin-top:22px">☆ ☆ ☆ ☆ ☆</div></div></div></div></section>
+</div>
+<section id="match3dSection" class="match3d" aria-labelledby="match3dTitle"><div class="match3d-heading"><span class="match3d-label">🏟️ SKORA DOKUN, SAHAYI ÇEVİR</span><h3 id="match3dTitle">3D SKOR <em>ARENASI</em></h3><p>Galibiyet, beraberlik, mağlubiyet: Her maçın iki yüzü var.</p></div>
+  <div id="match3dFilters" class="match3d-filters" role="group" aria-label="Maç sonuçlarını filtrele"></div>
+  <div id="match3dStage" class="match3d-stage" aria-live="polite"><p class="match3d-empty">Maç verileri bekleniyor…</p></div>
+  <div class="match3d-controls"><button type="button" id="match3dPrev" aria-label="Önceki maç">← ÖNCEKİ</button><span id="match3dCounter" aria-live="polite">0 / 0</span><button type="button" id="match3dNext" aria-label="Sonraki maç">SONRAKİ →</button></div>
+  <p class="match3d-hint" id="match3dHint"></p>
+</section><div class="matches" id="matches"></div></div><div><div class="eyebrow">Ödül</div><h2>MVP</h2><div class="mvp"><div style="text-align:right;font-size:30px">🏆</div><div class="rating">80</div><b>ATT</b><h3>KARGAROFF</h3><div class="mvp-stats"><div><strong>11</strong><small>Gol</small></div><div><strong>2</strong><small>Asist</small></div><div><strong>19</strong><small>Maç</small></div></div><blockquote>"11 gol, 2 asist — sezonun tartışmasız yıldızı."</blockquote><div style="margin-top:22px">☆ ☆ ☆ ☆ ☆</div></div></div></div></section>
 <section class="section" style="padding-top:35px"><div class="wrap"><div class="highlight"><div><div class="eyebrow goldtext">🏆   SEZONUN YILDIZI</div><h3>KARGAROFF</h3><p>11 gol, 2 asist, 2 maçın adamı ödülü — Sezonun tartışmasız yıldızı.</p></div><div class="badge-stats"><div class="badge-stat"><strong>11</strong><small>Gol</small></div><div class="badge-stat"><strong>2</strong><small>Asist</small></div><div class="badge-stat"><strong>2</strong><small>MOTM</small></div><div class="badge-stat"><strong>80</strong><small>Overall</small></div></div></div></div></section>
 <section class="section" id="siralamalar"><div class="wrap"><div class="section-heading"><div class="eyebrow">İstatistikler</div><h2>Sıralamalar</h2><div class="muted">Takım içi başarı tabloları</div></div><div class="rankings" id="rankings"></div>
 <div class="player-detail-heading">
@@ -215,7 +226,7 @@
 <section class="section" id="galeri"><div class="wrap"><div class="section-heading"><div class="eyebrow goldtext">SANAL SAHALARDAN KARELER</div><h2>OYUNCU <span class="goldtext">GALERİSİ</span></h2><p class="muted">Maçlardan ilham alan futbol kareleri. Kartlara dokun, büyük gör.</p></div><div class="gallery" id="gallery"></div></div></section>
 <section class="cta"><h2 style="font:900 49px 'Barlow Condensed',Impact,sans-serif;margin:0">KADROYU KEŞFET</h2><p>Tüm istatistikleri, maç sonuçlarını ve sıralamaları gör.</p><a class="btn gold" href="#kadro">KADROYU GÖR ❯</a></section></main>
 <footer><div class="wrap"><div class="foot-grid"><div><div class="logo"><span class="brand-new">NEW</span><span class="brand-rainbow"><span>K</span><span>A</span><span>N</span><span>K</span><span>A</span><span>S</span><span>I</span></span><span class="brand-last">TLE</span></div><p class="muted">Arkadaşlarla FIFA oynamanın en eğlenceli hali.<br/>Sahada kardeşiz, ekranda efsaneyiz.</p></div><div><b>Sayfalar</b><div class="footer-links"><a href="#ana-sayfa">Ana Sayfa</a><a href="#mac-gazetesi">Günün Gazetesi</a><a href="#tribun-akisi">Sosyal Medya</a><a href="#hakkimizda">Hakkımızda</a><a href="#maclar">Form Grafiği</a><a href="#galeri">Galeri</a></div></div></div><div class="legal">© 2026 Newkankasitle · EA SPORTS FC ile resmî bağlantısı bulunmamaktadır.</div></div></footer>
-<div aria-label="Galeri görseli" aria-modal="true" class="overlay" id="lightbox" onclick="if(event.target===this)closeGallery()" role="dialog"><div class="gallery-dialog"><button aria-label="Kapat" class="close" onclick="closeGallery()">×</button><img alt="" id="lightboxImg" src=""/><h3 id="lightboxCaption"></h3></div></div><script>
+<div aria-label="Galeri görseli" aria-modal="true" class="overlay" id="lightbox" onclick="if(event.target===this)closeGallery()" role="dialog"><div class="gallery-dialog"><button aria-label="Kapat" class="close" onclick="closeGallery()">×</button><img alt="" id="lightboxImg" src=""/><h3 id="lightboxCaption"></h3></div></div><script src="./extras-v5.js"></script><script>
 const nkPlayerNicknames = {
   'kargaroff':'CEZA SAHASI MUHTARI',
   'silentparadisse':'ASİST BAKANI',
@@ -231,17 +242,18 @@ window.makeNewkankaPlayerCard = function(p, i) {
   const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const number = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
   const strNumber = v => number(v) === null ? '—' : Number(v).toLocaleString('tr-TR');
-  const nick = nkPlayerNicknames[String(p.name||'').toLowerCase()] || 'TAKIMIN JOKERİ';
+  const nick = window.newkankaExtras ? window.newkankaExtras.nickname(p) : (nkPlayerNicknames[String(p.name||'').toLowerCase()] || 'TAKIMIN JOKERİ');
   const positions = {forward:'FORVET',midfielder:'ORTA SAHA',defender:'DEFANS',goalkeeper:'KALECİ'};
   const position = positions[String(p.position||'').toLowerCase()] || 'OYUNCU';
   const overall = number(p.overall) ?? number(p.rating);
   const rank = overall === null ? 'basic' : overall >= 80 ? 'elite' : overall >= 75 ? 'prime' : 'basic';
   const rating = overall === null ? '—' : Number(overall).toLocaleString('tr-TR',{maximumFractionDigits:1});
   const grade = overall === null ? 'KADRO' : overall >= 80 ? 'ELİT KART' : overall >=75 ? 'GÜMÜŞ KART' : 'KULÜP KARTI';
-  const badge = (number(p.goals)||0)>=10 ? '⚽ GOL MAKİNESİ' : (number(p.assists)||0)>=7 ? '🎯 PAS USTASI' : (number(p.motm)||0)>=2 ? '🏆 MVP AVCISI' : (number(p.played)===0 ? '⏳ İLK MAÇ BEKLENİYOR' : '★ TAKIM ÜYESİ');
+  const honors = window.newkankaExtras ? window.newkankaExtras.badges(p) : [{icon:'★',label:'TAKIM ÜYESİ',kind:'muted',description:'Kulüp kartı'}];
   const initials=Array.from(String(p.name||'NK').trim().toUpperCase()).slice(0,2).join('');
-  const photo = './player-'+((i%6)+1)+'.jpg';
-  return `<article class="player player-ultimate player-${rank}"><div class="uc-top"><div class="uc-image"><img src="${photo}" alt="" loading="lazy" /></div><div class="uc-topline"><span>NK / FC 27</span><span>${esc(grade)}</span></div><div class="uc-rating"><strong>${esc(rating)}</strong><small>GENEL</small></div><div class="uc-crest">${esc(initials)}</div><div class="uc-position">${esc(position)}</div><div class="uc-identity"><small>OYUNCU KARTI</small><h3>${esc(p.name||'Oyuncu')}</h3><p>${esc(nick)}</p></div></div><div class="uc-stats"><div><strong>${esc(strNumber(p.played))}</strong><small>MAÇ</small></div><div><strong>${esc(strNumber(p.goals))}</strong><small>GOL</small></div><div><strong>${esc(strNumber(p.assists))}</strong><small>ASİST</small></div></div><div class="uc-foot"><span>${esc(badge)}</span><a href="#siralamalar">İSTATİSTİK ↗</a></div></article>`;
+  const photo = window.newkankaExtras?.photoFor(p.name) ?? null;
+  const portrait = photo ? `<img src="${esc(photo)}" alt="" loading="lazy" />` : `<div class="uc-no-photo" aria-hidden="true"><span>NK</span><small>FC CLUBS</small></div>`;
+  return `<article class="player player-ultimate player-${rank}"><div class="uc-top"><div class="uc-image">${portrait}</div><div class="uc-topline"><span>NK / FC 27</span><span>${esc(grade)}</span></div><div class="uc-rating"><strong>${esc(rating)}</strong><small>GENEL</small></div><div class="uc-crest">${esc(initials)}</div><div class="uc-position">${esc(position)}</div><div class="uc-identity"><small>OYUNCU KARTI</small><h3>${esc(p.name||'Oyuncu')}</h3><p>${esc(nick)}</p></div></div><div class="uc-stats"><div><strong>${esc(strNumber(p.played))}</strong><small>MAÇ</small></div><div><strong>${esc(strNumber(p.goals))}</strong><small>GOL</small></div><div><strong>${esc(strNumber(p.assists))}</strong><small>ASİST</small></div></div><div class="uc-badges" aria-label="Oyuncu rozetleri">${honors.slice(0,3).map(b=>`<span class="uc-badge uc-badge-${esc(b.kind)}" title="${esc(b.description)}">${esc(b.icon)} ${esc(b.label)}</span>`).join('')}</div><div class="uc-foot"><span>${esc(nick)}</span><a href="#siralamalar">İSTATİSTİK ↗</a></div></article>`;
 };
 const players=[{name:'Kargaroff',overall:80,position:'forward',played:19,goals:11,assists:2},{name:'Silentparadisse',overall:80,position:'midfielder',played:19,goals:2,assists:8},{name:'aykentE',overall:76,position:'midfielder',played:19,goals:0,assists:1},{name:'Loudparadise',overall:76,position:'forward',played:19,goals:6,assists:7},{name:'jewellerbey',overall:74,position:'forward',played:7,goals:2,assists:0},{name:'Corci2137',overall:76,position:'forward',played:4,goals:0,assists:0},{name:'45m3l8uvyj8r',overall:73,position:'defender',played:3,goals:0,assists:0},{name:'PhantasoRisk',overall:0,position:'',played:0,goals:0,assists:0}];
 const matches=[['tembel fc','10 saat önce','5-0','G'],['BL U20','10 saat önce','0-5','M'],['LazVeGaz','1 gün önce','3-2','G'],['GOOFYTO FC','1 gün önce','1-2','M'],['TeeCon','12 saat önce','4-0','G']];
@@ -250,9 +262,16 @@ function renderPlayers(all=false){document.getElementById('players').innerHTML=p
 function showAllPlayers(){renderPlayers(true);document.getElementById('morePlayers').style.display='none'}
 document.getElementById('matches').innerHTML=matches.map(m=>`<div class="match ${m[3]==='M'?'loss':''}"><div><strong>Newkankasitle&nbsp; vs&nbsp; ${m[0]}</strong><small>${m[1]}</small></div><div class="score">${m[2]} <span class="result">${m[3]}</span></div></div>`).join('');
 document.getElementById('rankings').innerHTML=rankingData.map(r=>`<div class="ranking"><h3>${r[0]}</h3>${r[2].map((v,i)=>`<div class="ranking-row"><span><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b> ${v[0]}</span><span>${v[1]} <small>${r[1]}</small></span></div>`).join('')}</div>`).join('');
-const galleryItems=[['01','Kaptan Sahada','Siyah-sarı forma, maç öncesi özgüven'],['02','Golcü','Ceza sahasında büyük an'],['03','Oyun Kurucu','Orta sahada oyunun beyni'],['04','Kanat Rüzgârı','Çizgide bitmeyen enerji'],['05','Zafer Gecesi','Stadyum ışıkları altında'],['06','Son Dakika','Bitime saniyeler kala']];
-document.getElementById('gallery').innerHTML=galleryItems.map((g,i)=>`<button class="gallery-item" onclick="openGallery(${i})"><img src="player-${i+1}.jpg" alt="${g[1]} — futbol oyunu tarzında görsel" loading="lazy"><span class="gallery-caption"><strong>${g[1]}</strong><small>${g[2]}</small></span></button>`).join('');
-function openGallery(i){const g=galleryItems[i];const im=document.getElementById('lightboxImg');im.src='player-'+(i+1)+'.jpg';im.alt=g[1];document.getElementById('lightboxCaption').textContent=g[1]+' — '+g[2];document.getElementById('lightbox').classList.add('show');document.body.style.overflow='hidden';}
+const galleryItems=[
+  ['01','aykentE','player-1.jpg'],
+  ['02','Kargaroff','player-2.jpg'],
+  ['03','Silentparadisse','player-3.jpg'],
+  ['04','Loudparadise','player-4.jpg'],
+  ['05','Hoffentlich','player-5.jpg'],
+  ['06','PhantasoRisk','player-6.jpg']
+];
+document.getElementById('gallery').innerHTML=galleryItems.map((g,i)=>`<button class="gallery-item" onclick="openGallery(${i})"><img src="${g[2]}" alt="${g[1]} oyuncu görseli" loading="lazy"><span class="gallery-caption"><strong>${g[1]}</strong><small>OYUNCU GALERİSİ · ${g[0]}</small></span></button>`).join('');
+function openGallery(i){const g=galleryItems[i];const im=document.getElementById('lightboxImg');im.src=g[2];im.alt=g[1]+' oyuncu görseli';document.getElementById('lightboxCaption').textContent=g[1]+' · Oyuncu galerisi';document.getElementById('lightbox').classList.add('show');document.body.style.overflow='hidden';}
 function closeGallery(){document.getElementById('lightbox').classList.remove('show');document.body.style.overflow='';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGallery()});
 function toggleMenu(b){let n=document.getElementById('nav');let open=n.classList.toggle('open');b.setAttribute('aria-expanded',String(open))};document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{document.getElementById('nav').classList.remove('open');document.querySelector('.menu').setAttribute('aria-expanded','false')}));renderPlayers();

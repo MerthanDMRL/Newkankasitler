@@ -162,11 +162,14 @@
         ['MAÇIN ADAMI', amount(player.motm)],
         ['KIRMIZI KART', amount(player.redCards)],
       ];
+      const honors = window.newkankaExtras ? window.newkankaExtras.badges(player) : [];
+      const nick = window.newkankaExtras ? window.newkankaExtras.nickname(player) : 'KULÜP OYUNCUSU';
+      const photo = window.newkankaExtras?.photoFor(player.name) || null;
       return `<article class="player-detail-card"><div class="pd-head">`+
-        `<div class="pd-initial" aria-hidden="true">${initials}</div>`+
+        `<div class="pd-initial${photo ? ' has-photo' : ''}" aria-hidden="true">${photo ? `<img src="${text(photo)}" alt="" loading="lazy">` : initials}</div>`+
         `<div class="pd-person"><strong>${name}</strong><small>${position}</small></div>`+
         `<div class="pd-overall"><strong>${amount(player.overall)}</strong><small>GENEL GÜÇ</small></div>`+
-        `</div><div class="pd-numbers">${stats.map(([label, value]) => `<div class="pd-stat"><strong>${text(value)}</strong><small>${label}</small></div>`).join('')}</div></article>`;
+        `</div><div class="pd-honors"><strong>${text(nick)}</strong><div>${honors.map(b => `<span class="pd-honor pd-honor-${text(b.kind)}" title="${text(b.description)}">${text(b.icon)} ${text(b.label)}</span>`).join('')}</div></div><div class="pd-numbers">${stats.map(([label, value]) => `<div class="pd-stat"><strong>${text(value)}</strong><small>${label}</small></div>`).join('')}</div></article>`;
     }).join('') || '<p class="muted">EA oyuncu istatistiği bulunamadı.</p>';
   }
 
