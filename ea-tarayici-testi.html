@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Newkankasitle | EA Tarayici Baglanti Testi</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#0d1016;--card:#181d25;--line:#303641;--muted:#9ba6b5;--cream:#eef0f3;--yellow:#f4c844;--ok:#4ddd97;--fail:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#2b2615 0%,var(--bg) 40%);color:var(--cream);min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:34px 18px 60px}.eyebrow{font-size:.74rem;letter-spacing:.14em;color:var(--yellow);font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.1;margin:12px 0 10px}p{line-height:1.56;color:#c1c8d2}
+.notice{margin:23px 0;padding:15px 17px;border:1px solid #61512c;background:#262214;border-radius:12px;color:#ffe5a3;font-size:.94rem}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 18px}button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--yellow);color:#16140c;min-height:46px}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.62;cursor:wait}button.outline{background:#252b35;border:1px solid #444c5c;color:#e9ecf1}
+.grid{display:grid;gap:12px}.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:17px 17px 15px}.head{display:flex;align-items:start;gap:12px;justify-content:space-between;flex-wrap:wrap}.card h2{font-size:1.04rem;margin:0}.pill{border-radius:999px;background:#323945;padding:5px 10px;font-size:.76rem;font-weight:800;white-space:nowrap}.pill.ok{color:#072916;background:var(--ok)}.pill.fail{color:#401010;background:var(--fail)}.pill.wait{color:#ffe7a0;background:#514522}.desc{color:var(--muted);margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.89rem;line-height:1.5}
+a{color:var(--yellow);text-decoration:underline;text-underline-offset:3px}.raw{margin:16px 0 0;background:#0d1118;padding:15px;border:1px solid #323a47;border-radius:12px;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.52;color:#d7dee8}
+.note{margin:24px 0 0;font-size:.87rem;color:var(--muted)}footer{margin-top:26px;padding-top:19px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+@media(max-width:490px){.wrap{padding-top:23px}.head{align-items:center}.toolbar button{flex:1}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="eyebrow">KANKASI • Teknik kontrol</div>
+<h1>EA bağlantısını tarayıcıdan test edelim</h1>
+<p>EA'nın <strong>takım, oyuncu ve maç</strong> verilerini <em>Newkankasitle sitesinin içinden</em> okuyup okuyamadığımızı deniyoruz. Bu sayfa ana siteyi, maç sonuçlarını veya D1 veritabanını değiştirmez.</p>
+<div class="notice" id="locationNotice" role="status">Bu testi GitHub'a yükleyip <strong>https://newkankasitler.pages.dev/ea-tarayici-testi.html</strong> adresinden çalıştır.</div>
+<div class="toolbar">
+<button id="run" type="button">Üç bağlantıyı test et</button>
+<button id="copy" class="outline" type="button" disabled>Sonucu kopyala</button>
+</div>
+<section class="grid" aria-label="EA uç noktaları">
+  <article class="card" id="card-overall"><div class="head"><h2>1. Takım istatistikleri</h2><span class="pill" id="status-overall">Bekliyor</span></div><p class="desc" id="detail-overall">Takımın toplam maç, gol ve galibiyet verileri.</p></article>
+  <article class="card" id="card-members"><div class="head"><h2>2. Oyuncu istatistikleri</h2><span class="pill" id="status-members">Bekliyor</span></div><p class="desc" id="detail-members">Gol, asist, puan ve oyuncu istatistikleri.</p></article>
+  <article class="card" id="card-matches"><div class="head"><h2>3. Son maçlar</h2><span class="pill" id="status-matches">Bekliyor</span></div><p class="desc" id="detail-matches">Rakipler, skorlar ve maç geçmişi.</p></article>
+</section>
+<div id="outcome" class="raw" role="status" aria-live="polite">Test henüz çalıştırılmadı.</div>
+<p class="note">Not: EA bağlantısını tarayıcıda doğrudan açabilmen, Newkankasitle sayfasının o veriyi JavaScript ile okuyabileceğini garanti etmez. CORS hatası çıkarsa tarayıcının F12 → Console bölümünde ayrıntısını görebilirsin. Bu test şifre, çerez veya hesap bilgisi göndermez.</p>
+<footer>Newkankasitle · Sadece tanılama · 3 adet okuma isteği · Sunucuya veri yazmaz.</footer>
+</main>
+<script>
+'use strict';
+const base = 'https://proclubs.ea.com/api/fc';
+const tasks = [
+ { id:'overall', label:'Takım', path:'clubs/overallStats', query:'platform=common-gen5&clubIds=2434404' },
+ { id:'members', label:'Oyuncular', path:'members/stats', query:'platform=common-gen5&clubId=2434404' },
+ { id:'matches', label:'Maçlar', path:'clubs/matches', query:'platform=common-gen5&clubIds=2434404&matchType=leagueMatch&maxResultCount=10' }
+];
+let report = '';
+const run = document.getElementById('run');
+const copy = document.getElementById('copy');
+const outcome = document.getElementById('outcome');
+const locationNotice = document.getElementById('locationNotice');
+if (window.location.origin === 'https://newkankasitler.pages.dev') {
+ locationNotice.textContent = 'Doğru yerdesin: Test Cloudflare Pages üzerinde, sitenin kendi adresinden çalışıyor.';
+ locationNotice.style.borderColor='#32684e';
+ locationNotice.style.color='#b2f0cb';
+ locationNotice.style.background='#12251e';
+} else {
+ locationNotice.textContent = 'Dikkat: Şu an ' + window.location.origin + ' adresindesin. Kesin sonuç için dosyayı newkankasitler.pages.dev üzerinden aç.';
+}
+function setItem(id, status, detail, cls) {
+ const badge = document.getElementById('status-' + id);
+ badge.textContent = status;
+ badge.className = 'pill ' + (cls || '');
+ document.getElementById('detail-' + id).textContent = detail;
+}
+function summarize(body, id) {
+ if (id==='overall') {
+  const b = typeof body==='object' && body && !Array.isArray(body) ? (body['2434404'] || body) : {};
+  return 'JSON okunabildi. Toplam maç: ' + (b.gamesPlayed ?? '—') + ', galibiyet: ' + (b.wins ?? '—') + ', gol: ' + (b.goals ?? '—') + '.';
+ }
+ const count = Array.isArray(body) ? body.length : (body && typeof body==='object' ? Object.keys(body).length : 0);
+ return 'JSON okunabildi. Üst düzey kayıt/alan sayısı: ' + count + '.';
+}
+async function checkOne(task) {
+ const controller = new AbortController();
+ const timer = setTimeout(() => controller.abort(), 12000);
+ const url = base + '/' + task.path + '?' + task.query;
+ try {
+  const response = await fetch(url, {
+   method:'GET', mode:'cors', credentials:'omit',
+   headers: { 'Accept': 'application/json' },
+   signal:controller.signal,
+  });
+  if (!response.ok) {
+   const detail = 'HTTP ' + response.status + '. Tarayıcı yanıtın durumunu okuyabildi, ancak EA isteği kabul etmedi.';
+   setItem(task.id, 'HTTP ' + response.status, detail, 'fail');
+   return {label:task.label, state:'HTTP ' + response.status, detail};
+  }
+  let body;
+  try { body = await response.json(); }
+  catch { const detail = 'HTTP ' + response.status + ' geldi ama yanıt geçerli JSON değil.'; setItem(task.id,'JSON hatası',detail,'fail'); return {label:task.label,state:'JSON hatası',detail}; }
+  const detail = summarize(body, task.id);
+  setItem(task.id,'BAŞARILI',detail,'ok');
+  return {label:task.label,state:'BAŞARILI',detail};
+ } catch(error) {
+  const timedOut = controller.signal.aborted || error?.name==='AbortError';
+  const detail = timedOut
+    ? '12 saniye içinde yanıt alınamadı. Ağ veya EA erişimi zaman aşımına uğramış olabilir.'
+    : 'Tarayıcı EA yanıtını okuyamadı (CORS veya ağ/sertifika hatası). F12 → Console ekranında kesin tarayıcı hata mesajı görünür.';
+  const state = timedOut ? 'ZAMAN AŞIMI' : 'CORS / AĞ';
+  setItem(task.id,state,detail,'fail');
+  return {label:task.label,state,detail};
+ } finally { clearTimeout(timer); }
+}
+run.addEventListener('click', async () => {
+ run.disabled=true; copy.disabled=true;
+ run.textContent='Kontrol ediliyor…';
+ outcome.textContent='EA veri bağlantıları kontrol ediliyor…';
+ for(const t of tasks) setItem(t.id,'Kontrol ediliyor','EA sunucusuna bağlantı deneniyor…','wait');
+ const results = await Promise.all(tasks.map(checkOne));
+ const good = results.filter(r=>r.state==='BAŞARILI').length;
+ const stamp = new Date().toLocaleString('tr-TR', {timeZone:'Europe/Istanbul'});
+ const header = 'Newkankasitle EA Tarayıcı Testi\nTarih: ' + stamp + '\nKaynak: ' + window.location.origin + '\n';
+ report = header + results.map(r=>'\n' + r.label + ': ' + r.state + '\n' + r.detail).join('') + '\n\nBaşarılı: ' + good + '/3';
+ outcome.textContent = report;
+ run.disabled=false; copy.disabled=false;
+ run.textContent='Yeniden test et';
+});
+copy.addEventListener('click', async () => {
+ if (!report) return;
+ try { await navigator.clipboard.writeText(report); copy.textContent='Kopyalandı ✓'; }
+ catch {
+  const box = document.createElement('textarea');
+  box.value = report; box.style.position='fixed'; box.style.left='-9999px';
+  document.body.appendChild(box); box.select();
+  try { document.execCommand('copy'); copy.textContent='Kopyalandı ✓'; }
+  catch { copy.textContent='Alttaki sonucu seçip kopyala'; }
+  box.remove();
+ }
+});
+</script>
+</body>
+</html>
