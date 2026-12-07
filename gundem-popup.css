@@ -1,0 +1,26 @@
+/* Newkankasitle Kulup Gundemi: responsive, accessible modal */
+.gundem-overlay[hidden]{display:none!important}
+.gundem-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.83);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.gundem-dialog{position:relative;isolation:isolate;width:min(900px,100%);max-height:min(91dvh,1000px);overflow-y:auto;overscroll-behavior:contain;color:#f6f6f6;border:1px solid #d5b43d;border-radius:18px;background:linear-gradient(145deg,#14201b 0%,#111316 42%,#101010 100%);box-shadow:0 32px 110px rgba(0,0,0,.78),0 0 32px rgba(255,205,23,.08);scrollbar-width:thin;scrollbar-color:#555 #111}
+.gundem-dialog::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#ffe370,#d19b20,#5bdd90);z-index:1}
+.gundem-inner{padding:26px clamp(20px,4vw,43px) 32px}
+.gundem-close{position:absolute;top:18px;right:18px;z-index:2;width:40px;height:40px;border:1px solid #777a;background:#151719;color:#fff;border-radius:11px;display:grid;place-items:center;font-size:27px;line-height:1}
+.gundem-close:hover,.gundem-close:focus-visible{border-color:#ffcd17;color:#ffcd17}
+.gundem-kicker{display:flex;align-items:center;gap:9px;color:#ffcd17;font:800 12px/1.2 Inter,Arial,sans-serif;letter-spacing:1.7px;text-transform:uppercase;padding-right:55px}
+.gundem-signal{width:7px;height:18px;background:#48e49a;border-radius:2px;display:inline-block;transform:skew(-15deg)}
+.gundem-title{font:900 clamp(32px,5.6vw,60px)/1.02 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.1px;margin:16px 45px 22px 0}
+.gundem-title em{display:block;color:#ffcd17;font-style:normal}
+.gundem-media{border-radius:12px;border:1px solid #426d57;overflow:hidden;background:#050d08;position:relative}
+.gundem-media img{display:block;width:100%;height:auto;object-fit:contain}
+.gundem-photo-label{position:absolute;left:13px;bottom:13px;padding:5px 10px;border-radius:6px;background:rgba(0,0,0,.81);border:1px solid rgba(255,255,255,.26);color:#fff;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.gundem-copy{margin:21px 0 0;padding-left:18px;border-left:3px solid #4de4a0;font-size:clamp(14px,1.5vw,17px);line-height:1.65;color:#e7e8e8}
+.gundem-copy p{margin:0 0 11px}.gundem-copy p:last-child{margin-bottom:0}
+.gundem-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:11px;margin-top:26px}
+.gundem-action{border-radius:9px;border:1px solid #777a;padding:11px 19px;min-height:46px;min-width:125px;background:#151719;color:#fff;font:800 13px/1.2 Inter,Arial,sans-serif;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.gundem-action-primary{border-color:#ffcd17;background:#ffcd17;color:#101010}
+.gundem-action:hover,.gundem-action:focus-visible{filter:brightness(1.1);outline-offset:2px}
+.gundem-reopen{position:fixed;right:18px;bottom:20px;z-index:35;border:1px solid #f7ca44;background:#17191b;color:#ffd342;border-radius:99px;padding:10px 15px;box-shadow:0 8px 32px #0009;font-weight:800;letter-spacing:.2px;font-size:12px}
+.gundem-reopen:hover,.gundem-reopen:focus-visible{background:#2b291c}
+body.gundem-lock{overflow:hidden!important}
+@media(max-width:640px){.gundem-overlay{padding:9px}.gundem-dialog{max-height:calc(100dvh - 18px);border-radius:14px}.gundem-inner{padding:21px 16px 24px}.gundem-close{right:12px;top:12px;width:34px;height:34px;font-size:23px}.gundem-kicker{font-size:10px;letter-spacing:1px}.gundem-title{font-size:clamp(30px,9vw,46px);margin-right:26px;margin-top:12px;margin-bottom:16px}.gundem-photo-label{font-size:9px;bottom:8px;left:8px}.gundem-copy{margin-top:16px;padding-left:12px;font-size:14px;line-height:1.58}.gundem-actions{justify-content:stretch}.gundem-action{flex:1;min-width:120px;padding:11px 9px;font-size:12px}.gundem-reopen{bottom:calc(83px + env(safe-area-inset-bottom,0px));right:12px;font-size:11px;padding:9px 11px}}
+@media(max-height:600px){.gundem-dialog{max-height:95dvh}.gundem-inner{padding-top:18px}}
