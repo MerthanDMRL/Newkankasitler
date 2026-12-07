@@ -1,0 +1,18 @@
+NEWKANKASITLE - EA BAGLANTI TESTI (Sadece bir kez calistirilacak)
+
+AMAC: Cloudflare EA'dan HTTP 403 alirken GitHub Actions da aliyor mu? Ucretsiz bir test.
+Sitenin EA kodu, fotoğraflar, D1, mevcut veriler DEGISTIRILMEZ.
+
+1. GitHub Desktop -> Fetch origin -> gerekiyorsa Pull origin.
+2. ZIP'i ayikla; icindeki .github ve scripts klasorlerini GitHub'daki Newkankasitle projesine kopyala.
+   Var olan .github veya scripts klasorleri varsa iclerini birlestir; ayni isimli ilgisiz dosyalari silme.
+3. GitHub Desktop -> Commit to main -> Push origin.
+4. github.com -> Newkankasitle repository -> Actions sekmesi.
+5. Sol taraftan 'EA FC Baglanti Testi' -> Run workflow -> Run workflow.
+6. check-ea calismasina tikla -> 'EA baglantilarini sinayarak raporla' adimini ac.
+7. OK veya HATA satirlarini ChatGPT'ye gonder.
+
+NOT: Bu test otomatik veri guncelleme sistemi DEGILDIR, yalnizca Github sunucusunun EA'ya erisebildigini denetler.
+Veri zaten tarayicida acildigi icin, Github'da da calisacaginin garantisi YOKTUR.
+Bu repo herkese aciksa standart GitHub Actions GitHub hostlu runner kullanimi ucretsizdir.
+Sitedeki dosyalarin Github'a gonderilmesi Cloudflare'da bir yeni yayin tetikleyebilir.

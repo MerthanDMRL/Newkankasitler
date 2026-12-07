@@ -1,0 +1,21 @@
+name: EA FC Baglanti Testi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-ea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Projeyi indir
+        uses: actions/checkout@v4
+      - name: Python hazirla
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: EA baglantilarini sinayarak raporla
+        run: python scripts/ea_baglanti_testi.py
