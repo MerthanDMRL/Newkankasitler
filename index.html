@@ -135,7 +135,7 @@
 @media(max-width:800px){.player-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}header .wrap{gap:10px}#nav{gap:8px}#nav a{font-size:10px}}
 @media(max-width:640px){.player-detail-grid{grid-template-columns:1fr}.player-detail-heading{display:block;margin-top:55px}.member-source{display:inline-block;margin-top:17px}.pd-stat strong{font-size:27px}.form-panel{padding:16px 12px}.form-bars{gap:5px}#nav a{font-size:16px}}
 </style>
-<link rel="stylesheet" href="./visual-v4.css" /><link rel="stylesheet" href="./extras-v5.css" /></head><body><header><div class="wrap"><a aria-label="Ana Sayfa" class="logo" href="#ana-sayfa"><span class="brand-new">NEW</span><span class="brand-rainbow"><span>K</span><span>A</span><span>N</span><span>K</span><span>A</span><span>S</span><span>I</span></span><span class="brand-last">TLE</span></a><button aria-expanded="false" aria-label="Menüyü aç" class="menu" onclick="toggleMenu(this)">☰</button><nav id="nav" aria-label="Ana menü">
+<link rel="stylesheet" href="./visual-v4.css" /><link rel="stylesheet" href="./extras-v5.css" /><link rel="stylesheet" href="./gundem-popup.css" /></head><body><header><div class="wrap"><a aria-label="Ana Sayfa" class="logo" href="#ana-sayfa"><span class="brand-new">NEW</span><span class="brand-rainbow"><span>K</span><span>A</span><span>N</span><span>K</span><span>A</span><span>S</span><span>I</span></span><span class="brand-last">TLE</span></a><button aria-expanded="false" aria-label="Menüyü aç" class="menu" onclick="toggleMenu(this)">☰</button><nav id="nav" aria-label="Ana menü">
 <a href="#ana-sayfa"><span class="nav-symbol" aria-hidden="true">⌂</span><span class="nav-name">Ana Sayfa</span></a>
 <a href="#mac-gazetesi"><span class="nav-symbol" aria-hidden="true">▤</span><span class="nav-name">Günün Gazetesi</span></a>
 <a href="#tribun-akisi"><span class="nav-symbol" aria-hidden="true">◎</span><span class="nav-name">Sosyal Medya</span></a>
@@ -275,4 +275,29 @@ function openGallery(i){const g=galleryItems[i];const im=document.getElementById
 function closeGallery(){document.getElementById('lightbox').classList.remove('show');document.body.style.overflow='';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGallery()});
 function toggleMenu(b){let n=document.getElementById('nav');let open=n.classList.toggle('open');b.setAttribute('aria-expanded',String(open))};document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{document.getElementById('nav').classList.remove('open');document.querySelector('.menu').setAttribute('aria-expanded','false')}));renderPlayers();
-</script><script src="./live-data.js" defer></script><script type="module" src="./match-paper.js"></script><script type="module" src="./tribun.js"></script></body></html>
+</script><script src="./live-data.js" defer></script><script type="module" src="./match-paper.js"></script><script type="module" src="./tribun.js"></script>
+<!-- KULÜP GÜNDEMİ: Bu haber bağımsızdır; EA, D1 ve diğer modüllere dokunmaz. -->
+<div class="gundem-overlay" id="gundemModal" role="presentation" hidden aria-hidden="true">
+  <section class="gundem-dialog" role="dialog" aria-modal="true" aria-labelledby="gundemTitle" aria-describedby="gundemCopy">
+    <button type="button" class="gundem-close" data-gundem-close aria-label="Haberi kapat">×</button>
+    <div class="gundem-inner">
+      <div class="gundem-kicker"><span class="gundem-signal" aria-hidden="true"></span> NEWKANKASITLE GÜNDEMİ <span aria-hidden="true">🔥</span></div>
+      <h2 class="gundem-title" id="gundemTitle">Newkankasitle Oyuncuları <em>Ne Yapıyor?</em></h2>
+      <div class="gundem-media">
+        <img src="./gundem-kadro.webp" width="1051" height="572" alt="FC 27'de başka bir kulübün ilk 11 kadro ve pozisyon ekranı" decoding="async" fetchpriority="high">
+        <div class="gundem-photo-label">KADRO GÖRÜNTÜSÜ</div>
+      </div>
+      <div class="gundem-copy" id="gundemCopy">
+        <p>Farklı takımlarda ilk 11'e girebilmek için normalde oynamadıkları pozisyonları bile kabul etmişler!</p>
+        <p>Sadık tek başına gelişmek için çabalarken, başkan dahil birkaç oyuncu daha başka bir kulübün ilk 11'inde görüldü.</p>
+        <p>Ortalık karıştı, başkan sessiz. Sadık ve Emre ise sosyal medyada birbirlerine hakaret içerikli paylaşımlar yaptı.</p>
+      </div>
+      <div class="gundem-actions">
+        <a class="gundem-action gundem-action-primary" href="#tribun-akisi" id="gundemSocial">SOSYAL MEDYAYA GİT <span aria-hidden="true">↗</span></a>
+        <button class="gundem-action" type="button" data-gundem-close>KAPAT</button>
+      </div>
+    </div>
+  </section>
+</div>
+<button type="button" class="gundem-reopen" id="gundemReopen" aria-controls="gundemModal">🔥 KULÜP GÜNDEMİ</button>
+<script src="./gundem-popup.js" defer></script></body></html>

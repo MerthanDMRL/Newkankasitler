@@ -8,14 +8,19 @@ permissions:
 
 jobs:
   check-ea:
+    name: EA FC 27 - duzeltilmis baglanti
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Projeyi indir
-        uses: actions/checkout@v4
-      - name: Python hazirla
-        uses: actions/setup-python@v5
+      - name: Repoyu al
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Python 3.12 hazirla
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: EA baglantilarini sinayarak raporla
+      - name: Once offline testleri calistir
+        run: python -m unittest discover -s tests -p test_ea_probe.py -v
+      - name: EA veri erisimini dene
         run: python scripts/ea_baglanti_testi.py
