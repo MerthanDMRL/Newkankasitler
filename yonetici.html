@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101010">
+<title>Newkankasitle · EA Veri Yönetimi V8</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;background:#0d0d0d;color:#f5f4ef;font-size:15px}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 80% -10%,#463a0b 0,#16150f 38%,#0c0c0c 80%)}
+a{color:#ffdb51} .wrap{width:min(970px,calc(100% - 34px));margin:0 auto;padding:34px 0 70px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:29px}header strong{font-weight:900;letter-spacing:1px;color:#ffcd17;font-size:20px}header a{border:1px solid #57513b;border-radius:10px;padding:10px 13px;text-decoration:none;font-size:12px}
+h1{font-size:clamp(28px,5vw,45px);line-height:1.1;margin:9px 0 8px}p{color:#bdbdbd;line-height:1.65}small{font-size:12px;color:#b8b8b8}
+.kicker{color:#ecca44;text-transform:uppercase;letter-spacing:2px;font-weight:900;font-size:11px}
+.card{background:#181818;border:1px solid #3b3627;border-radius:17px;padding:23px;margin:20px 0;box-shadow:0 14px 50px #0002}
+.summary{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}#status{color:#fed979;font-weight:700;font-size:13px}#updated{font-size:12px;color:#bdbdbd}
+label{display:block;color:#e6e1d2;font-size:13px;font-weight:800;margin:10px 0 9px}input,textarea{background:#101010;color:#fff;border:1px solid #665b3e;border-radius:10px;width:100%;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;padding:13px 15px;outline-color:#ffca17}
+input{font-family:inherit}textarea{resize:vertical;min-height:155px}.sections{display:grid;grid-template-columns:1fr;gap:0}
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.section-header a{font-size:12px;font-weight:750;text-decoration:none}
+.hint{font-size:12px;color:#bcb7a5;margin:4px 0 14px}
+.note{border:1px solid #5a4920;background:#30260c;border-radius:12px;color:#e6d7a9;padding:12px 15px;font-size:12px;line-height:1.6;margin:18px 0}
+button{background:#f3c61e;border:0;border-radius:11px;padding:14px 21px;font-size:14px;font-weight:900;cursor:pointer;color:#19160d}button:disabled{opacity:.45;cursor:wait}.submit{width:100%;margin-top:11px}
+#result{margin-top:15px;border-radius:11px;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;display:none;font-size:13px;line-height:1.6}
+#result[data-kind=ok]{display:block;border:1px solid #39795e;background:#153827;color:#a7f1c9}
+#result[data-kind=error]{display:block;border:1px solid #9d4037;background:#3d1b19;color:#ffc2ba}
+.footer{color:#888;font-size:12px;text-align:center;margin-top:30px}
+.browser-card{border-color:#8b7431;background:linear-gradient(135deg,#28220f,#171713 65%)}.browser-card h2{font-size:23px;margin:5px 0 9px}.browser-card ol{padding-left:22px;color:#d6d3c8;line-height:1.8}.browser-card .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.link-button{display:inline-block;background:#f3c61e;color:#19160d;border-radius:10px;padding:12px 17px;text-decoration:none;font-weight:800;font-size:13px}.subtle{background:#25231b;color:#f3d672;border:1px solid #665b3e}.status-button{padding:8px 11px;font-size:12px;background:#2c291e;color:#f8da74}.pill{display:inline-block;border:1px solid #7f6a2a;border-radius:99px;padding:5px 10px;color:#f9dc75;font-size:11px;font-weight:800;letter-spacing:.5px}.manual-details{margin-top:28px}.manual-details>summary{cursor:pointer;font-weight:750;color:#ccc;padding:14px 0}.manual-details .card{box-shadow:none}#result:empty{display:none}.status-meta{display:flex;flex-direction:column;gap:6px}#source{font-size:12px;color:#aaa}
+@media(max-width:600px){.wrap{padding-top:17px}.card{padding:17px}header strong{font-size:15px}header a{font-size:11px;padding:9px}textarea{min-height:122px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><strong>⚽ NEWKANKASITLE</strong><a href="/">← Siteye dön</a></header>
+<div class="kicker">Yönetici paneli · V8</div>
+<h1>EA verilerini güncelle</h1>
+<p>Takım, oyuncular ve son maçlar tek aktarımda yenilensin. Gazete, sıralamalar ve form grafiği aynı kaydı kullanır.</p>
+<div class="card summary"><div class="status-meta"><span id="status">Bağlantı kontrol ediliyor…</span><span id="updated"></span><span id="source"></span></div><button type="button" class="status-button" id="checkStatus">Durumu yenile</button></div>
+<section class="card browser-card" aria-labelledby="browserTitle">
+<span class="pill">TARAYICIDAN AKTARIM</span>
+<h2 id="browserTitle">Bir düğmeyle siteyi güncelle</h2>
+<ol><li>Newkankasitle EA Aktarım eklentisini tarayıcına yükle.</li><li>Eklentiyi aç ve bu tarayıcı oturumu için yönetici şifreni gir.</li><li><b>Şimdi güncelle</b> düğmesine bas. Başarılı kayıt sonrasında site yeni veriyi gösterir.</li></ol>
+<p class="hint">İstersen eklentiden 15 dakikada bir yenilemeyi açabilirsin. Tarayıcı ve EA sekmesi açık kalmalı; bilgisayar uykudayken aktarım yapılmaz. Tarayıcı yeniden açıldığında şifreyi tekrar girmen gerekir.</p>
+<div class="actions"><a class="link-button" href="https://proclubs.ea.com/api/fc/clubs/overallStats?platform=common-gen5&amp;clubIds=2434404" target="_blank" rel="noopener noreferrer">EA sekmesini aç ↗</a><a class="link-button subtle" href="/" target="_blank" rel="noopener noreferrer">Siteyi görüntüle ↗</a></div>
+</section>
+<details class="manual-details"><summary>JSON ile elle güncelleme</summary>
+<p class="hint">Eklentiyi kullanamadığında üç EA yanıtını buradan kaydedebilirsin.</p>
+<form id="importForm" autocomplete="off">
+<section class="card">
+<label for="adminKey">Yönetici şifresi</label>
+<input id="adminKey" type="password" required minlength="14" placeholder="Cloudflare EA_ADMIN_KEY şifresi" spellcheck="false" autocomplete="off">
+<p class="hint">Bu şifre takımın paylaşım şifresinden farklıdır. Şifreni tarayıcıda saklamıyoruz.</p>
+</section>
+<section class="card sections">
+<div class="section-header"><label for="overall">1. Takım istatistikleri</label><a href="https://proclubs.ea.com/api/fc/clubs/overallStats?platform=common-gen5&amp;clubIds=2434404" target="_blank" rel="noopener noreferrer">EA takım JSON'unu aç ↗</a></div>
+<p class="hint">Açılan EA sayfasında Ctrl+A → Ctrl+C, sonra aşağıya Ctrl+V.</p>
+<textarea id="overall" placeholder="EA /overallStats JSON verisini buraya yapıştır" spellcheck="false" aria-label="Takım istatistikleri JSON"></textarea>
+</section>
+<section class="card sections">
+<div class="section-header"><label for="members">2. Oyuncu istatistikleri</label><a href="https://proclubs.ea.com/api/fc/members/stats?platform=common-gen5&amp;clubId=2434404" target="_blank" rel="noopener noreferrer">EA oyuncu JSON'unu aç ↗</a></div>
+<p class="hint">Oyuncuların gol, asist, reyting ve diğer istatistikleri. Açılan sayfayı tamamen kopyala.</p>
+<textarea id="members" placeholder="EA /members/stats JSON verisini buraya yapıştır" spellcheck="false" aria-label="Oyuncu istatistikleri JSON"></textarea>
+</section>
+<section class="card sections">
+<div class="section-header"><label for="matches">3. Son maçlar</label><a href="https://proclubs.ea.com/api/fc/clubs/matches?platform=common-gen5&amp;clubIds=2434404&amp;matchType=leagueMatch&amp;maxResultCount=10" target="_blank" rel="noopener noreferrer">EA maç JSON'unu aç ↗</a></div>
+<p class="hint">Maç manşetleri, gazeteler ve basın toplantıları bu veriye göre yenilenir.</p>
+<textarea id="matches" placeholder="EA /clubs/matches JSON verisini buraya yapıştır" spellcheck="false" aria-label="Son maçlar JSON"></textarea>
+</section>
+<div class="note"><b>İlk kullanımda:</b> Üç JSON'un tamamını yapıştır. Daha sonraki güncellemelerde yalnızca değişen alanları doldurabilirsin. Sadece boş bırakılan alanlar önceki kayıtlarından korunur.</div>
+<button class="submit" type="submit" id="saveButton">Verileri siteye kaydet</button>
+<div id="result" role="status" aria-live="polite"></div>
+</form>
+</details>
+<div class="footer">Kulüp 2434404 · Yeni aktarım son başarılı kaydın yerini alır.</div>
+</div>
+<script src="ea-admin-v8.js" defer></script>
+</body>
+</html>

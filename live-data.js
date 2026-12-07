@@ -1,5 +1,5 @@
 /* Newkankasitle EA FC Clubs live statistics.
- * This file runs in the browser. EA requests happen in Cloudflare Pages Functions.
+ * Reads the club snapshot from Pages; a verified browser import may supply it.
  */
 (() => {
   'use strict';
@@ -222,7 +222,7 @@
     }
   }
 
-  function applySnapshot(snapshot, stale = false) {
+  function applySnapshot(snapshot, stale = false, manual = false, browserImported = false) {
     const members = Array.isArray(snapshot.members) ? snapshot.members : null;
     const overall = snapshot.overall;
     const matches = Array.isArray(snapshot.matches) ? snapshot.matches : null;
@@ -242,7 +242,14 @@
     hasVerifiedLive = true;
     let detail = `Son ba\u015far\u0131l\u0131 kontrol: ${dateTime(snapshot.fetchedAt)} (TS\u0130)`;
     const oldFields = Object.values(snapshot.fetched ?? {}).some(when => Date.now() - Date.parse(when) > 90 * 60_000);
-    if (errors.length || stale || oldFields) {
+    if (browserImported) {
+      detail = `Son güncelleme: ${dateTime(snapshot.fetchedAt)} (TSİ)`;
+      setStatus(stale || oldFields ? 'warning' : 'live', 'EA İSTATİSTİKLERİ',
+        detail + (stale || oldFields ? ' · Son kaydedilen veriler gösteriliyor.' : ''));
+    } else if (manual) {
+      setStatus(oldFields || stale ? 'warning' : 'live', 'EA VERİSİ / YÖNETİCİ GÜNCELLEMESİ',
+        detail + (oldFields ? ' · Bazı bölümler önceki güncellemeden kalmış olabilir.' : ''));
+    } else if (errors.length || stale || oldFields) {
       detail += ' \u00b7 Baz\u0131 veriler eski olabilir.';
       setStatus('warning', 'EA VER\u0130S\u0130 / KISM\u0130 G\u00dcNCEL', detail);
     } else {
@@ -278,7 +285,8 @@
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const body = await response.json();
       if (!body?.ok || !body.data) throw new Error('No verified data returned');
-      applySnapshot(body.data, Boolean(body.stale));
+      applySnapshot(body.data, Boolean(body.stale), Boolean(body.manual),
+        Boolean(body.browserImported || body.data.importMode === 'browser'));
     } catch (error) {
       // Never falsely claim the old static numbers are current EA data.
       if (hasVerifiedLive) {

@@ -4,6 +4,7 @@
  * GET /api/club?debug=1 includes safe diagnostics (no tokens/IP/secret values).
  */
 import { fetchEAData } from '../../lib/ea.mjs';
+import { readManualSnapshot } from '../../lib/manual.mjs';
 
 const FRESH_SECONDS = 30 * 60;
 const LAST_GOOD_SECONDS = 7 * 24 * 3600;
@@ -61,8 +62,26 @@ function respond(data, status, debug, details) {
   return json(data, status);
 }
 
-async function handleGet({ request, waitUntil }) {
+async function handleGet({ request, waitUntil, env }) {
   const debug = new URL(request.url).searchParams.get('debug') === '1';
+  // When the administrator has saved verified public EA JSON, serve it first.
+  // Never override manual data with 403-failing EA retries or stale edge caches.
+  if (env?.TRIBUN_DB) {
+    let imported;
+    try { imported = await readManualSnapshot(env.TRIBUN_DB, { strict: true }); }
+    catch {
+      return respond({ ok:false, live:false, message:'Kaydedilmiş EA verisi şu an okunamıyor. Son görünen veriler korunuyor.' }, 503, debug,
+        { state:'import-storage-unavailable' });
+    }
+    if (imported?.snapshot) {
+      const browser = imported.snapshot.importMode === 'browser';
+      const times = ['overall', 'members', 'matches'].map(section =>
+        Date.parse(imported.snapshot.fetched?.[section] || imported.snapshot.fetchedAt || ''));
+      const stale = times.some(time => !Number.isFinite(time) || Date.now() - time > FRESH_SECONDS * 1000);
+      return respond({ ok:true, live:false, manual:!browser, browserImported:browser, stale, cached:true, data:imported.snapshot }, 200, debug,
+        { state:browser?'browser-import':'manual', lastSuccessfulAt:imported.updatedAt, updatedSections:imported.snapshot.fetched });
+    }
+  }
   let cache;
   try { cache = caches.default; }
   catch { cache = null; }
