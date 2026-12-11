@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101010">
-<title>Newkankasitle · EA Veri Yönetimi V8</title>
+<title>Newkankasitle · EA Veri Yönetimi V9</title>
 <style>
 :root{font-family:Inter,system-ui,Arial,sans-serif;background:#0d0d0d;color:#f5f4ef;font-size:15px}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 80% -10%,#463a0b 0,#16150f 38%,#0c0c0c 80%)}
@@ -32,20 +32,29 @@ button{background:#f3c61e;border:0;border-radius:11px;padding:14px 21px;font-siz
 <body>
 <div class="wrap">
 <header><strong>⚽ NEWKANKASITLE</strong><a href="/">← Siteye dön</a></header>
-<div class="kicker">Yönetici paneli · V8</div>
-<h1>EA verilerini güncelle</h1>
-<p>Takım, oyuncular ve son maçlar tek aktarımda yenilensin. Gazete, sıralamalar ve form grafiği aynı kaydı kullanır.</p>
+<div class="kicker">Yönetici paneli · V9</div>
+<h1>EA verileri otomatik yenilensin</h1>
+<p>Takım, oyuncular ve son maçlar sunucudan güncellenir. Gazete, sıralamalar ve form grafiği aynı kaydı kullanır.</p>
 <div class="card summary"><div class="status-meta"><span id="status">Bağlantı kontrol ediliyor…</span><span id="updated"></span><span id="source"></span></div><button type="button" class="status-button" id="checkStatus">Durumu yenile</button></div>
+<section class="card browser-card" aria-labelledby="automaticTitle">
+<span class="pill">OTOMATİK GÜNCELLEME</span>
+<h2 id="automaticTitle">Kendi bilgisayarını açık tutman gerekmez</h2>
+<p>Site açıldığında ve açık kaldığı sürece EA verileri kontrol edilir. Başarılı kontrolden 15 dakika sonra gelen ilk site isteği yeni veriyi alır.</p>
+<p class="hint">EA'ya ulaşılamazsa son kaydedilen bilgiler gösterilir. Sistem kısa bir beklemenin ardından yeniden dener. Oyuncu ve maç bilgileri eksik gelen bir yanıt kaydedilmez.</p>
+<div class="actions"><a class="link-button" href="/" target="_blank" rel="noopener noreferrer">Siteyi görüntüle ↗</a><a class="link-button subtle" href="/api/ea-server-test" target="_blank" rel="noopener noreferrer">Sunucu bağlantısını test et ↗</a></div>
+</section>
+<details class="manual-details"><summary>Eklentiyle güncelleme</summary>
 <section class="card browser-card" aria-labelledby="browserTitle">
 <span class="pill">TARAYICIDAN AKTARIM</span>
-<h2 id="browserTitle">Bir düğmeyle siteyi güncelle</h2>
+<h2 id="browserTitle">Gerektiğinde tarayıcıdan aktar</h2>
 <ol><li>Newkankasitle EA Aktarım eklentisini tarayıcına yükle.</li><li>Eklentiyi aç ve bu tarayıcı oturumu için yönetici şifreni gir.</li><li><b>Şimdi güncelle</b> düğmesine bas. Başarılı kayıt sonrasında site yeni veriyi gösterir.</li></ol>
-<p class="hint">İstersen eklentiden 15 dakikada bir yenilemeyi açabilirsin. Tarayıcı ve EA sekmesi açık kalmalı; bilgisayar uykudayken aktarım yapılmaz. Tarayıcı yeniden açıldığında şifreyi tekrar girmen gerekir.</p>
+<p class="hint">Sunucu bağlantısı çalışırken eklentideki otomatik aktarımı kapalı tutabilirsin. EA sunucu erişimi yeniden kesilirse eklentiyle güncelleyebilirsin. Bu yöntemde tarayıcı ve EA sekmesi açık kalır; tarayıcı yeniden açıldığında şifre tekrar girilir.</p>
 <div class="actions"><a class="link-button" href="https://proclubs.ea.com/api/fc/clubs/overallStats?platform=common-gen5&amp;clubIds=2434404" target="_blank" rel="noopener noreferrer">EA sekmesini aç ↗</a><a class="link-button subtle" href="/" target="_blank" rel="noopener noreferrer">Siteyi görüntüle ↗</a></div>
 </section>
+</details>
 <details class="manual-details"><summary>JSON ile elle güncelleme</summary>
 <p class="hint">Eklentiyi kullanamadığında üç EA yanıtını buradan kaydedebilirsin.</p>
-<form id="importForm" autocomplete="off">
+<form id="importForm" method="post" autocomplete="off">
 <section class="card">
 <label for="adminKey">Yönetici şifresi</label>
 <input id="adminKey" type="password" required minlength="14" placeholder="Cloudflare EA_ADMIN_KEY şifresi" spellcheck="false" autocomplete="off">
@@ -73,6 +82,6 @@ button{background:#f3c61e;border:0;border-radius:11px;padding:14px 21px;font-siz
 </details>
 <div class="footer">Kulüp 2434404 · Yeni aktarım son başarılı kaydın yerini alır.</div>
 </div>
-<script src="ea-admin-v8.js" defer></script>
+<script src="ea-admin-v8.js?v=9" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Newkankasitle V8 administrator page. The extension owns EA collection. */
+/* Newkankasitle V9 administrator page. Automatic EA collection with optional imports. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -19,7 +19,7 @@
     const timer = setTimeout(() => controller.abort(), 20_000);
     try {
       const response = await fetch('/api/admin-ea', {
-        cache: 'no-store', signal: controller.signal,
+        cache: 'no-store', signal: controller.signal, credentials: 'omit', redirect: 'error',
         ...(payload ? {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Kanka-Admin-Hash': hash },
@@ -28,7 +28,7 @@
       });
       let data;
       try { data = await response.json(); }
-      catch { throw new Error('Yönetici API yanıtı okunamadı. V8 yayınının tamamlandığını kontrol et.'); }
+      catch { throw new Error('Yönetici yanıtı okunamadı. Yeni yayının tamamlandığını kontrol et.'); }
       if (!response.ok || !data?.ok) throw new Error(data?.message || `HTTP ${response.status}`);
       return data;
     } catch (error) {
@@ -43,7 +43,9 @@
     try {
       const data = await request();
       if (!data.browserImport) {
-        byId('status').textContent = 'V8 API güncellemesi henüz yayında değil.';
+        byId('status').textContent = 'Yönetici servisi güncellemesi henüz yayında değil.';
+      } else if (data.version < 9 || !data.serverManaged) {
+        byId('status').textContent = 'V9 güncellemesi henüz tamamlanmadı; önceki aktarım servisi çalışıyor.';
       } else if (!data.configured) {
         byId('status').textContent = data.message || 'TRIBUN_DB bağlantısı ve EA_ADMIN_KEY şifresini kontrol et.';
       } else {
@@ -51,11 +53,12 @@
       }
       byId('updated').textContent = data.ready
         ? 'Son kayıt: ' + localDate(data.updatedAt) + ' (TSİ)'
-        : 'Henüz yönetici aktarımı kaydedilmedi.';
+        : 'Henüz bir EA kaydı bulunmuyor. Site açıldığında otomatik kontrol yapılır.';
       const mode = data.importMode || data.mode;
       byId('source').textContent = data.ready
-        ? (mode === 'browser' ? 'Kayıt türü: tarayıcı aktarımı' : 'Kayıt türü: elle güncelleme')
-        : 'İlk başarılı aktarımda kayıt hazırlanır.';
+        ? (mode === 'server' ? 'Kayıt kaynağı: otomatik EA güncellemesi'
+          : mode === 'browser' ? 'Kayıt kaynağı: tarayıcı aktarımı' : 'Kayıt kaynağı: elle güncelleme')
+        : 'İlk başarılı kontrolde kayıt hazırlanır.';
     } catch (error) {
       byId('status').textContent = 'Bağlantı kontrol edilemedi: ' + error.message;
     } finally {

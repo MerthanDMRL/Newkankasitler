@@ -1,5 +1,5 @@
-/* Newkankasitle EA FC Clubs live statistics.
- * Reads the club snapshot from Pages; a verified browser import may supply it.
+/* Newkankasitle V9 EA FC Clubs statistics — minimum 20 appearances for awards/rankings.
+ * Pages refreshes EA data and retains the last verified snapshot on failures.
  */
 (() => {
   'use strict';
@@ -11,10 +11,14 @@
   if (!statusEl || !labelEl || !detailEl || !refreshButton) return;
 
   const language = 'tr-TR';
+  const MIN_RANKED_MATCHES = 20;
+  const isRankedPlayer = player => Number.isSafeInteger(player?.played) && player.played >= MIN_RANKED_MATCHES;
+  const noEligiblePlayer = `En az ${MIN_RANKED_MATCHES} maç oynayan oyuncu bulunmuyor.`;
   let confirmedPlayers = null;
   let hasVerifiedLive = false;
   let playersExpanded = false;
   let busy = false;
+  let lastAttemptAt = 0;
   const text = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nf = new Intl.NumberFormat(language);
   const asNumber = (value) => typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -117,7 +121,7 @@
     }).join('') || '<p class="muted">EA bu kul\u00fcp i\u00e7in hen\u00fcz ma\u00e7 g\u00f6ndermedi.</p>';
   }
 
-  function renderRankings(members) {
+  function renderRankings(members, emptyMessage = '') {
     if (!Array.isArray(members)) return;
     const root = document.getElementById('rankings');
     if (!root) return;
@@ -126,13 +130,14 @@
       { title: '\ud83c\udfaf AS\u0130ST KRALLI\u011eI', field: 'assists', unit: 'AS\u0130ST' },
       { title: '\u2b50 EN Y\u00dcKSEK RATING', field: 'rating', unit: 'ORT.' },
     ];
+    const eligible = members.filter(isRankedPlayer);
     root.innerHTML = specs.map(spec => {
-      const ranked = [...members].filter(p => asNumber(p[spec.field]) !== null)
+      const ranked = eligible.filter(p => asNumber(p[spec.field]) !== null)
         .sort((a, b) => b[spec.field] - a[spec.field] || a.name.localeCompare(b.name));
       return `<div class="ranking"><h3>${spec.title}</h3>${ranked.slice(0, 10).map((p, i) =>
         `<div class="ranking-row"><span><b>${i < 3 ? ['\ud83e\udd47','\ud83e\udd48','\ud83e\udd49'][i] : i + 1}</b> ${text(p.name)}</span>` +
         `<span>${display(p[spec.field], spec.field === 'rating' ? 1 : 0)} <small>${spec.unit}</small></span></div>`
-      ).join('') || '<div class="ranking-row">Veri yok</div>'}</div>`;
+      ).join('') || `<div class="ranking-row">${text(emptyMessage || (eligible.length ? 'Bu istatistik için veri yok.' : noEligiblePlayer))}</div>`}</div>`;
     }).join('');
   }
 
@@ -197,11 +202,25 @@
     }).join('');
   }
 
-  function renderMVP(members) {
-    if (!Array.isArray(members) || members.length === 0) return;
-    const ranked = [...members].sort((a, b) => (b.motm || 0) - (a.motm || 0) || (b.goals || 0) - (a.goals || 0));
+  function renderMVP(members, emptyMessage = '') {
+    if (!Array.isArray(members)) return;
+    const ranked = members.filter(isRankedPlayer).sort((a, b) => (b.motm || 0) - (a.motm || 0) || (b.goals || 0) - (a.goals || 0));
     const winner = ranked[0];
     const mvpRoot = document.querySelector('#maclar .mvp');
+    const highlight = document.querySelector('.highlight');
+    if (!winner) {
+      const message = emptyMessage || noEligiblePlayer;
+      if (mvpRoot) mvpRoot.innerHTML = `<div style="text-align:right;font-size:30px">🏆</div>` +
+        `<b>EN AZ ${MIN_RANKED_MATCHES} MAÇ</b><h3>SEÇİM BEKLENİYOR</h3><p class="muted">${text(message)}</p>`;
+      if (highlight) {
+        const title = highlight.querySelector('h3');
+        const description = highlight.querySelector('p');
+        if (title) title.textContent = 'SEÇİM BEKLENİYOR';
+        if (description) description.textContent = message;
+        highlight.querySelectorAll('.badge-stat strong').forEach(node => { node.textContent = '—'; });
+      }
+      return;
+    }
     if (mvpRoot) {
       mvpRoot.innerHTML = `<div style="text-align:right;font-size:30px">\ud83c\udfc6</div>` +
         `<div class="rating">${display(winner.overall ?? winner.rating, winner.overall == null ? 1 : 0)}</div>` +
@@ -209,9 +228,8 @@
         `<div class="mvp-stats"><div><strong>${display(winner.goals)}</strong><small>GOL</small></div>` +
         `<div><strong>${display(winner.assists)}</strong><small>AS\u0130ST</small></div>` +
         `<div><strong>${display(winner.motm)}</strong><small>MOTM</small></div></div>` +
-        '<blockquote>Ma\u00e7\u0131n adam\u0131 \u00f6d\u00fcl\u00fc lideri; e\u015fitlikte gol say\u0131s\u0131 esas al\u0131n\u0131r.</blockquote>';
+        `<blockquote>En az ${MIN_RANKED_MATCHES} maç oynayanlar arasında maçın adamı ödülü lideri; eşitlikte gol sayısı esas alınır.</blockquote>`;
     }
-    const highlight = document.querySelector('.highlight');
     if (highlight) {
       const title = highlight.querySelector('h3');
       const description = highlight.querySelector('p');
@@ -222,7 +240,7 @@
     }
   }
 
-  function applySnapshot(snapshot, stale = false, manual = false, browserImported = false) {
+  function applySnapshot(snapshot, stale = false, manual = false, browserImported = false, connection = {}) {
     const members = Array.isArray(snapshot.members) ? snapshot.members : null;
     const overall = snapshot.overall;
     const matches = Array.isArray(snapshot.matches) ? snapshot.matches : null;
@@ -241,8 +259,23 @@
     if (!hasData) throw new Error('EA data missing');
     hasVerifiedLive = true;
     let detail = `Son ba\u015far\u0131l\u0131 kontrol: ${dateTime(snapshot.fetchedAt)} (TS\u0130)`;
-    const oldFields = Object.values(snapshot.fetched ?? {}).some(when => Date.now() - Date.parse(when) > 90 * 60_000);
-    if (browserImported) {
+    const automatic = connection.serverManaged === true;
+    const serverSource = connection.sourceMode === 'server' || snapshot.importMode === 'server';
+    const ageLimit = automatic ? 15 * 60_000 : 90 * 60_000;
+    const oldFields = ['overall', 'members', 'matches'].some(section => {
+      const when = Date.parse(snapshot.fetched?.[section] || snapshot.fetchedAt || '');
+      return !Number.isFinite(when) || Date.now() - when > ageLimit;
+    });
+    if (automatic) {
+      const currentServerData = serverSource && connection.live === true && !connection.fallback && !stale && !oldFields && !errors.length;
+      detail = `Son başarılı EA kontrolü: ${dateTime(snapshot.fetchedAt)} (TSİ)`;
+      if (currentServerData) {
+        setStatus('live', 'EA OTOMATİK GÜNCELLEME', detail);
+      } else {
+        detail = `Son kayıt: ${dateTime(snapshot.fetchedAt)} (TSİ) · Kayıtlı bilgiler gösteriliyor; otomatik kontrol yeniden denenecek.`;
+        setStatus('warning', 'SON KAYDEDİLEN EA VERİSİ', detail);
+      }
+    } else if (browserImported) {
       detail = `Son güncelleme: ${dateTime(snapshot.fetchedAt)} (TSİ)`;
       setStatus(stale || oldFields ? 'warning' : 'live', 'EA İSTATİSTİKLERİ',
         detail + (stale || oldFields ? ' · Son kaydedilen veriler gösteriliyor.' : ''));
@@ -271,6 +304,7 @@
   async function loadData(force = false) {
     if (busy) return;
     busy = true;
+    lastAttemptAt = Date.now();
     refreshButton.disabled = true;
     if (!confirmedPlayers && !document.querySelector('#eaSync[data-state="live"]')) {
       setStatus('loading', 'EA BA\u011eLANTISI KONTROL ED\u0130L\u0130YOR', 'EA kul\u00fcp veri servisine ba\u011flan\u0131l\u0131yor...');
@@ -278,22 +312,25 @@
     try {
       const url = '/api/club' + (force ? '?refresh=1' : '?') + (force ? '&' : '') + 'v=' + Date.now();
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
-      let response;
-      try { response = await fetch(url, { cache: 'no-store', signal: controller.signal }); }
-      finally { clearTimeout(timer); }
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const body = await response.json();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      let body;
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        body = await response.json();
+      } finally { clearTimeout(timer); }
       if (!body?.ok || !body.data) throw new Error('No verified data returned');
       applySnapshot(body.data, Boolean(body.stale), Boolean(body.manual),
-        Boolean(body.browserImported || body.data.importMode === 'browser'));
+        Boolean(body.browserImported || body.data.importMode === 'browser'), body);
     } catch (error) {
       // Never falsely claim the old static numbers are current EA data.
       if (hasVerifiedLive) {
         setStatus('warning', 'SON KAYDED\u0130LEN EA VER\u0130S\u0130', 'Yeni kontrol yap\u0131lamad\u0131; son ba\u015far\u0131l\u0131 veriler g\u00f6steriliyor.');
       } else {
-        setStatus('offline', 'EA BA\u011eLANTISI HEN\u00dcZ KURULMADI',
-          'A\u015fa\u011f\u0131daki say\u0131lar \u00f6nceki site g\u00f6r\u00fcn\u00fcm\u00fcnden. Otomatik sistem i\u00e7in Cloudflare Pages Functions kurulumu gerekli.');
+        renderRankings([], 'Oyuncu verileri alınamadı.');
+        renderMVP([], 'Oyuncu verileri alınamadı.');
+        setStatus('offline', 'EA VERİSİ ŞU AN ALINAMADI',
+          'Aşağıdaki sayılar güncel olarak doğrulanamadı. Biraz sonra tekrar kontrol edebilirsin.');
       }
       console.warn('EA sync display fallback:', error);
     } finally {
@@ -303,7 +340,15 @@
   }
 
   refreshButton.addEventListener('click', () => loadData(true));
+  const rankingsDescription = document.querySelector('#siralamalar .section-heading .muted');
+  if (rankingsDescription) rankingsDescription.textContent = `En az ${MIN_RANKED_MATCHES} maç oynayan oyuncuların başarı tabloları`;
+  // Initial HTML includes an old 19-match example. Do not leave it eligible while
+  // current player appearances are loading or if the initial request fails.
+  renderRankings([], 'Oyuncu verileri yükleniyor…');
+  renderMVP([], 'Oyuncu verileri yükleniyor…');
   if (window.location.protocol === 'file:') {
+    renderRankings([], 'Sıralamalar yayındaki EA verileriyle hesaplanır.');
+    renderMVP([], 'Ödüller yayındaki EA verileriyle hesaplanır.');
     setStatus('offline', 'YEREL HTML \u00d6N\u0130ZLEMES\u0130',
       'Bilgisayardan dosya olarak a\u00e7\u0131ld\u0131; canl\u0131 EA verisi sadece Cloudflare Pages Functions yay\u0131n\u0131nda gelir.');
     refreshButton.disabled = true;
@@ -311,4 +356,7 @@
   }
   loadData(false);
   setInterval(() => { if (document.visibilityState === 'visible') loadData(false); }, 5 * 60_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastAttemptAt >= 60_000) loadData(false);
+  });
 })();

@@ -1,7 +1,7 @@
 /** Authenticated EA import from the site's admin page or its browser helper. */
 import { assembleManualSnapshot, ensureManualStorage, ImportError, readManualSnapshot, writeManualSnapshot } from '../../lib/manual.mjs';
 
-const VERSION = 8;
+const VERSION = 9;
 const MAX_BODY_BYTES = 450_000;
 const extensionOrigin = request => {
   const origin = request.headers.get('Origin') || '';
@@ -69,7 +69,7 @@ async function oldCacheSnapshot(request) {
 }
 function status(previous, configured, extras = {}) {
   return {
-    ok: true, version: VERSION, browserImport: true, configured, ready: Boolean(previous),
+    ok: true, version: VERSION, browserImport: true, serverManaged: true, configured, ready: Boolean(previous),
     updatedAt: previous?.updatedAt ?? null, importMode: previous?.snapshot.importMode ?? null,
     fetched: previous?.snapshot.fetched ?? null, ...extras,
   };
@@ -129,7 +129,7 @@ export async function onRequest({ request, env }) {
     await ensureManualStorage(db);
     const updatedAt = await writeManualSnapshot(db, result.snapshot, previous?.updatedAt ?? null);
     return json(request, {
-      ok: true, version: VERSION, browserImport: true,
+      ok: true, version: VERSION, browserImport: true, serverManaged: true,
       message: 'EA verileri kaydedildi. Site yeni verileri gösterecek.',
       updatedAt, importMode: result.snapshot.importMode, updatedSections: result.changed,
       summary: { played: result.snapshot.overall.played, members: result.snapshot.members.length, matches: result.snapshot.matches.length },
