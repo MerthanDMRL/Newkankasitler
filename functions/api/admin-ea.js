@@ -1,6 +1,9 @@
 /** Authenticated EA import from the site's admin page or its browser helper. */
 import { assembleManualSnapshot, ensureManualStorage, ImportError, readManualSnapshot, writeManualSnapshot } from '../../lib/manual.mjs';
 
+import { SEED } from '../../lib/season-seed.mjs';
+import { detailSummary, validateDetailCapture, preserveMatchDetails } from '../../lib/detailed-import.mjs';
+
 const VERSION = 10;
 const MAX_BODY_BYTES = 450_000;
 const extensionOrigin = request => {
@@ -69,9 +72,9 @@ async function oldCacheSnapshot(request) {
 }
 function status(previous, configured, extras = {}) {
   return {
-    ok: true, version: VERSION, browserImport: true, serverManaged: true, configured, ready: Boolean(previous),
+    ok: true, version: VERSION, browserImport: true, detailImportVersion: 1, serverManaged: true, configured, ready: Boolean(previous),
     updatedAt: previous?.updatedAt ?? null, importMode: previous?.snapshot.importMode ?? null,
-    fetched: previous?.snapshot.fetched ?? null, ...extras,
+    fetched: previous?.snapshot.fetched ?? null, details: detailSummary(previous?.snapshot), ...extras,
   };
 }
 function preflight(request) {
@@ -116,6 +119,7 @@ export async function onRequest({ request, env }) {
       await ensureManualStorage(db);
       return json(request, status(await readManualSnapshot(db, { strict: true }), true, { storageReady: true }));
     }
+    if (payload.detailImportVersion !== undefined && (payload.detailImportVersion !== 1 || payload.mode !== 'browser')) throw new ImportError('Geçersiz detay aktarım sürümü.');
     const previous = await readManualSnapshot(db, { strict: true });
     const fallback = previous?.snapshot ?? await oldCacheSnapshot(request);
     const result = assembleManualSnapshot({
@@ -125,11 +129,17 @@ export async function onRequest({ request, env }) {
     if (!result.snapshot.overall || !Array.isArray(result.snapshot.members) || !Array.isArray(result.snapshot.matches)) {
       throw new ImportError('Ilk aktarimda Takim, Oyuncular ve Maclar alanlarinin ucunu de doldur. Eksik aktarim kaydedilmedi.');
     }
+    if (payload.detailImportVersion === 1) {
+      const invalid = validateDetailCapture(result.snapshot, SEED, fallback);
+      if (invalid) throw new ImportError(invalid.message, 409, invalid.code);
+    }
+    result.snapshot = preserveMatchDetails(result.snapshot, previous?.snapshot, SEED);
     // Keep V7 manual imports usable, including a first import without a preceding check.
     await ensureManualStorage(db);
     const updatedAt = await writeManualSnapshot(db, result.snapshot, previous?.updatedAt ?? null);
     return json(request, {
-      ok: true, version: VERSION, browserImport: true, serverManaged: true,
+      ok: true, version: VERSION, browserImport: true, detailImportVersion: 1, serverManaged: true,
+      details: detailSummary(result.snapshot),
       message: 'EA verileri kaydedildi. Site yeni verileri gösterecek.',
       updatedAt, importMode: result.snapshot.importMode, updatedSections: result.changed,
       summary: { played: result.snapshot.overall.played, members: result.snapshot.members.length, matches: result.snapshot.matches.length },
