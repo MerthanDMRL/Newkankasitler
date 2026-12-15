@@ -48,13 +48,13 @@ function setup(t, { db = fakeImportDb({ record: record(snapshot()) }) } = {}) {
       saved.set(request.url, { response: response.clone(), expires: Date.now() + seconds * 1000 });
     },
   } };
-  const network = { calls: [], data: raw(), blocked: new Set(), beforeResponse: null };
+  const network = { calls: [], data: raw(), blocked: new Set(), beforeResponse: null, responseHeaders: {} };
   t.mock.method(globalThis, 'fetch', async url => {
     const path = new URL(url).pathname;
     const section = path.endsWith('overallStats') ? 'overall' : path.endsWith('/stats') ? 'members' : 'matches';
     network.calls.push(section);
     if (network.beforeResponse) await network.beforeResponse(section);
-    if (network.blocked.has(section)) return new Response('Private upstream body must never appear', { status: 403 });
+    if (network.blocked.has(section)) return new Response('Private upstream body must never appear', { status: 403, headers: network.responseHeaders });
     return Response.json(network.data[section]);
   });
   t.after(() => {
@@ -100,7 +100,7 @@ test('browser snapshot 79 becomes a complete server snapshot 80 and persists its
   assert.equal(e.network.calls.length, 3);
 });
 
-test('79 -> 80 -> HTTP403 preserves 80; refresh=1 cannot bypass the 10-minute cooldown', async t => {
+test('79 -> 80 -> HTTP403 preserves 80; refresh=1 cannot bypass the 60-minute cooldown', async t => {
   const e = setup(t);
   await e.get();
   const before = structuredClone(e.db.state.record);
@@ -110,13 +110,13 @@ test('79 -> 80 -> HTTP403 preserves 80; refresh=1 cannot bypass the 10-minute co
   assert.deepEqual([body.sourceMode, body.live, body.stale, body.fallback, body.cached], ['server', false, true, true, true]);
   assert.equal(body.data.overall.played, 80);
   assert.equal(body.debug.state, 'fetch-failed');
-  assert.match(body.debug.lastError, /overall: HTTP 403; members: HTTP 403; matches: HTTP 403/);
+  assert.match(body.debug.lastError, /^overall: HTTP 403$/);
   assert.deepEqual(e.db.state.record, before);
   assert.equal(e.db.state.writes, 1);
   const next = await e.get('?refresh=1&debug=1');
   assert.equal(next.body.debug.state, 'cooldown');
-  assert.equal(e.network.calls.length, 6);
-  assert.equal(Date.parse(next.body.nextCheckAt) - e.clock.now, 10 * 60_000);
+  assert.equal(e.network.calls.length, 4);
+  assert.equal(Date.parse(next.body.nextCheckAt) - e.clock.now, 60 * 60_000);
   const publicBody = (await e.get('')).body;
   assert.equal('debug' in publicBody, false);
   assert.equal('lastError' in publicBody, false);
@@ -135,7 +135,7 @@ test('partial, empty, corrupt and wrong-club responses never replace any saved s
     data => { data.members.members[0].goals = '-1'; },
     data => { data.matches[0].clubs = { 999: { goals: '2' }, 456: { goals: '1' } }; },
   ];
-  for (const mutate of variants) {
+  for (const [variantIndex, mutate] of variants.entries()) {
     e.saved.clear(); e.db.state.control = null; e.network.blocked.clear(); e.network.data = raw();
     const start = e.network.calls.length;
     mutate(e.network.data);
@@ -143,7 +143,7 @@ test('partial, empty, corrupt and wrong-club responses never replace any saved s
     assert.equal(body.fallback, true);
     assert.equal(body.data.overall.played, 79);
     assert.equal(body.sourceMode, 'browser');
-    assert.equal(e.network.calls.length - start, 3);
+    assert.equal(e.network.calls.length - start, [3,4].includes(variantIndex) ? 1 : 3);
     assert.deepEqual(e.db.state.record, before);
     assert.equal((await e.cachedData()).data.overall.played, 79);
   }
@@ -216,7 +216,7 @@ test('EA failure during an intervening import returns the newer D1 revision', as
   assert.equal(body.sourceMode, 'browser');
   assert.equal(body.fallback, true);
   assert.deepEqual(e.db.state.record, imported);
-  assert.equal(e.network.calls.length, 3);
+  assert.equal(e.network.calls.length, 1);
   assert.equal(e.db.state.writes, 0);
 });
 
@@ -300,7 +300,7 @@ test('EA failure inside the hour is retried only after the shared cooldown', asy
   assert.equal(failed.body.refreshState, 'fetch-failed');
   assert.equal(failed.body.data.overall.played, 80);
   assert.equal((await e.get()).body.refreshState, 'cooldown');
-  e.clock.now += 10*60_000;
+  e.clock.now += 60*60_000;
   e.network.blocked.clear(); e.network.data=raw(82);
   assert.equal((await e.get()).body.data.overall.played, 82);
 });
@@ -313,4 +313,19 @@ test('a failed shared lease returns saved data instead of 500 or uncontrolled re
   assert.equal(body.refreshState, 'storage-unavailable');
   assert.equal(body.data.overall.played, 79);
   assert.equal(e.network.calls.length, 0);
+});
+
+test('Retry-After survives the server guard and prevents forced refresh until its deadline', async t => {
+  const e = setup(t); e.network.blocked.add('overall'); e.network.responseHeaders = {'Retry-After':'7200'};
+  const first = (await e.get('?refresh=1&debug=1')).body;
+  assert.equal(first.data.overall.played,79); assert.equal(first.refreshState,'fetch-failed');
+  assert.equal(first.connectionPolicy,'v10.1');
+  assert.equal(Date.parse(first.nextCheckAt)-e.clock.now,7200000);
+  assert.deepEqual(e.network.calls,['overall']);
+  e.clock.now += 60*60000;
+  assert.equal((await e.get('?refresh=1&debug=1')).body.refreshState,'cooldown');
+  assert.deepEqual(e.network.calls,['overall']);
+  e.clock.now += 60*60000; e.network.blocked.clear();
+  assert.equal((await e.get('?refresh=1&debug=1')).body.refreshState,'updated');
+  assert.equal(e.network.calls.length,4);
 });

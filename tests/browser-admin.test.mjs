@@ -78,7 +78,7 @@ test('extension import accepts the observed overall array and serves normalized 
   assert.equal(displayed.stale, true);
   assert.equal(displayed.fallback, true);
   assert.equal(displayed.debug.state, 'fetch-failed');
-  assert.equal(fetchMock.mock.callCount(), 3);
+  assert.equal(fetchMock.mock.callCount(), 1);
   assert.equal(displayed.data.overall.played, 66);
 });
 
@@ -165,7 +165,7 @@ test('stale capture times are rejected and old imported data remains available a
   assert.equal(displayed.data.overall.played, 66);
   assert.equal(displayed.browserImported, true);
   assert.equal(displayed.fallback, true);
-  assert.equal(fetchMock.mock.callCount(), 3);
+  assert.equal(fetchMock.mock.callCount(), 1);
 });
 
 test('D1 setup, read and write failures cannot be reported as a successful import', async t => {

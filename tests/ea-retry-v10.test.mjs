@@ -17,3 +17,19 @@ test('network failure gets one retry; 403 and 429 are never retried',async t=>{
  t.mock.method(globalThis,'fetch',async url=>{const k=kind(url);calls[k]++;if(k==='overall'&&calls[k]===1)throw new Error('net error');if(k==='members')return new Response('',{status:403});if(k==='matches')return new Response('',{status:429});return Response.json(raw[k]);});
  const d=await fetchEAData();assert.equal(d.overall.played,80);assert.match(d.warnings.join(';'),/HTTP 403.*HTTP 429/);assert.deepEqual(calls,{overall:2,members:1,matches:1});
 });
+
+test('guarded mode stops after the club is denied, retains Retry-After without exposing the body', async t => {
+  const calls=[];
+  const before=Date.now();
+  t.mock.method(globalThis,'fetch',async url=>{calls.push(kind(url));return new Response('private upstream body',{status:403,headers:{'Retry-After':'7200'}});});
+  await assert.rejects(()=>fetchEAData(null,{completeOnly:true}),error=>{
+    assert.match(error.message,/overall:.*HTTP 403/);assert.ok(error.retryAt>=before+7200000);assert.equal(error.message.includes('private upstream body'),false);return true;
+  });
+  assert.deepEqual(calls,['overall']);
+});
+test('guarded mode propagates a later 429 retry window and does not return partial data',async t=>{
+  const calls=[];const before=Date.now();
+  t.mock.method(globalThis,'fetch',async url=>{const k=kind(url);calls.push(k);if(k==='members')return new Response('',{status:429,headers:{'Retry-After':'10800'}});return Response.json(raw[k]);});
+  await assert.rejects(()=>fetchEAData(null,{completeOnly:true}),error=>{assert.match(error.message,/members:.*HTTP 429/);assert.ok(error.retryAt>=before+10800000);return true;});
+  assert.deepEqual(calls.sort(),['matches','members','overall']);
+});

@@ -376,8 +376,8 @@
       ? 'Son kayıt ekranda kalır; EA kontrolü yapılıyor.' : 'Son kayıt yükleniyor; EA kontrolü yapılıyor.');
     const savedTimer = !hasVerifiedLive ? setTimeout(showSavedWhileLoading, 1200) : null;
     try {
-      // EA can take two 12-second attempts. Browser timeout must be longer.
-      const body = await fetchClub(force ? 'refresh=1&' : '', 40000);
+      // Club probe first, followed by the two remaining requests. Each may take two 12s attempts.
+      const body = await fetchClub(force ? 'refresh=1&' : '', 65000);
       if (body.refreshState === 'refreshing') pollAfterRefresh();
       else { pendingPolls = 0; if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
       if (!body.ok || !isSnapshot(body.data)) {

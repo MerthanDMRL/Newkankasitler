@@ -55,9 +55,9 @@ test('Cloudflare Pages function fails safely if EA blocks its requests',async ()
  assert.equal(body.fallback,true);
  assert.equal(body.live,false);
  assert.equal(body.sourceMode,null);
- assert.equal(env.calls,3);
+ assert.equal(env.calls,1);
  const res2=await onRequest(env.context); assert.equal(res2.status,503);
- assert.equal(env.calls,3); // 10 minute failure cooldown
+ assert.equal(env.calls,1); // 60 minute denial cooldown
 });
 
 test('Rejects methods other than GET',async ()=>{
