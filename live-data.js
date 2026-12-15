@@ -61,8 +61,12 @@
 
   function setStatus(kind, label, detail) {
     statusEl.dataset.state = kind;
-    labelEl.textContent = label;
-    detailEl.textContent = detail;
+    const snapshot = window.__newkankaClubSnapshot?.snapshot || window.NK_SEASON_SEED;
+    const problem = /403/.test(detail) ? 'EA erişimi reddetti (403)' : /429/.test(detail) ? 'EA istek sınırı (429)' : /zaman aşımı/i.test(detail) ? 'Bağlantı zaman aşımı' : '';
+    labelEl.textContent = kind==='loading' ? 'Kontrol ediliyor…' : kind==='live' ? 'EA verileri' : snapshot ? 'Son kayıt' : 'EA verisi alınamadı';
+    const date = snapshot?.bundled ? '15 Aralık 2026 · Paylaşılan EA kaydı' : snapshot?.fetchedAt ? dateTime(snapshot.fetchedAt) : '';
+    detailEl.textContent = kind==='loading' ? (date ? date : 'EA bağlantısı kuruluyor') : [date,problem || (kind==='offline'?'Bağlantı yok':kind==='warning'?'Kayıtlı veriler':'')].filter(Boolean).join(' · ');
+    if(detail) statusEl.title=detail;
   }
 
   function renderOverview(overall, count) {
@@ -130,7 +134,7 @@
     if (!Array.isArray(matches)) return;
     const root = document.getElementById('matches');
     if (!root) return;
-    root.innerHTML = matches.slice(0, 10).map(m => {
+    root.innerHTML = matches.slice(0, 5).map(m => {
       const result = ['G','B','M'].includes(m.result) ? m.result : '?';
       const c = result === 'M' ? 'loss' : result === 'B' ? 'draw' : '';
       const goals = asNumber(m.goals);
@@ -203,7 +207,7 @@
     const root = document.getElementById('formGraph');
     const summary = document.getElementById('formSummary');
     if (!root) return;
-    const latest = matches.slice(0, 10);
+    const latest = matches.slice(0, 5);
     const won = latest.filter(m => m.result === 'G').length;
     const drawn = latest.filter(m => m.result === 'B').length;
     const lost = latest.filter(m => m.result === 'M').length;
@@ -261,6 +265,7 @@
   }
 
   function applySnapshot(snapshot, stale = false, manual = false, browserImported = false, connection = {}) {
+    window.__newkankaClubSnapshot = { snapshot, stale };
     const members = Array.isArray(snapshot.members) ? snapshot.members : null;
     const overall = snapshot.overall;
     const matches = Array.isArray(snapshot.matches) ? snapshot.matches : null;
@@ -323,6 +328,7 @@
     }
     // Newspaper uses exactly this verified EA snapshot: no second request or extra deployment.
     window.__newkankaClubSnapshot = { snapshot, stale };
+
     window.dispatchEvent(new CustomEvent('newkanka:club-data', { detail: { snapshot, stale } }));
   }
 
@@ -387,6 +393,11 @@
         }
         throw new Error(body.message || 'No verified data returned');
       }
+      const current = window.__newkankaClubSnapshot?.snapshot;
+      if (isSnapshot(current) && (body.data.overall.played < current.overall.played || (body.data.matches[0]?.timestamp || 0) < (current.matches[0]?.timestamp || 0))) {
+        setStatus('warning', 'SON KAYIT', 'Sunucudan daha eski veri geldi; son kayıt korundu.');
+        return;
+      }
       saveLocal(body.data);
       applySnapshot(body.data, Boolean(body.stale), Boolean(body.manual),
         Boolean(body.browserImported || body.data.importMode === 'browser'), body);
@@ -405,7 +416,7 @@
       if (savedTimer !== null) clearTimeout(savedTimer);
       busy = false;
       refreshButton.disabled = false;
-      refreshButton.textContent = 'Yeniden Kontrol Et';
+      refreshButton.textContent = 'Son Verileri Kontrol Et';
     }
   }
 
@@ -416,16 +427,15 @@
   // current player appearances are loading or if the initial request fails.
   renderRankings([], 'Oyuncu verileri yükleniyor…');
   renderMVP([], 'Oyuncu verileri yükleniyor…');
+  const seed = window.NK_SEASON_SEED;
+  const previousLocal = loadLocal();
+  const initial = isSnapshot(previousLocal) && (!isSnapshot(seed) || (previousLocal.overall.played >= seed.overall.played && (previousLocal.matches[0]?.timestamp || 0) >= (seed.matches[0]?.timestamp || 0) && (previousLocal.overall.played > seed.overall.played || Date.parse(previousLocal.fetchedAt)>Date.parse(seed.fetchedAt)))) ? previousLocal : seed;
+  if (isSnapshot(initial)) applySnapshot(initial, true, true, false, {serverManaged:true,live:false,fallback:true});
   if (window.location.protocol === 'file:') {
-    renderRankings([], 'Sıralamalar yayındaki EA verileriyle hesaplanır.');
-    renderMVP([], 'Ödüller yayındaki EA verileriyle hesaplanır.');
-    setStatus('offline', 'YEREL HTML \u00d6N\u0130ZLEMES\u0130',
-      'Bilgisayardan dosya olarak a\u00e7\u0131ld\u0131; canl\u0131 EA verisi sadece Cloudflare Pages Functions yay\u0131n\u0131nda gelir.');
+    if (!isSnapshot(initial)) setStatus('offline','Yerel önizleme','Yerel dosya; canlı EA bağlantısı yok.');
     refreshButton.disabled = true;
     return;
   }
-  const previousLocal = loadLocal();
-  if (previousLocal) applySnapshot(previousLocal, true, false, false, { serverManaged: true, live: false, fallback: true });
   loadData(false);
   setInterval(() => { if (document.visibilityState === 'visible') loadData(false); }, 5 * 60_000);
   document.addEventListener('visibilitychange', () => {

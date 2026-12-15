@@ -1,5 +1,1 @@
-{
-  "version": 1,
-  "include": ["/api/club", "/api/tribun", "/api/admin-ea", "/api/ea-server-test"],
-  "exclude": []
-}
+{"version":1,"include":["/api/club","/api/tribun","/api/admin-ea","/api/ea-server-test"],"exclude":[]}

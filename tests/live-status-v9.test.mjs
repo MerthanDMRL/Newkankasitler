@@ -83,7 +83,7 @@ function harness({responses=[automatic()],protocol='https:',visibility='visible'
 
 test('fresh server snapshot displays automatic status and renders real counters, scores and one downstream snapshot',async()=>{
   const h=harness();await settle();
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA OTOMATİK GÜNCELLEME');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA verileri');
   assert.equal(h.nodes.get('eaSync').dataset.state,'live');
   assert.equal(h.nodes.get('heroGames').textContent,'66');
   assert.equal(h.nodes.get('heroWins').textContent,'26');
@@ -104,13 +104,13 @@ test('server fallback continues showing its saved counts and clearly labels them
   const h=harness({responses:[automatic(),fallback]});await settle();
   const players=h.nodes.get('players').innerHTML;
   await h.refresh();
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'SON KAYDEDİLEN EA VERİSİ');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'Son kayıt');
   assert.equal(h.nodes.get('eaSync').dataset.state,'warning');
   assert.equal(h.nodes.get('heroGames').textContent,'66');
   assert.equal(h.nodes.get('heroGoals').textContent,'116');
   assert.equal(h.nodes.get('players').innerHTML,players);
   assert.equal(h.nodes.get('heroLastScore').textContent,'2 : 1');
-  assert.match(h.nodes.get('eaSyncDetail').textContent,/otomatik kontrol yeniden denenecek/);
+  assert.match(h.nodes.get('eaSyncDetail').textContent,/Kayıtlı veriler/);
   assert.equal(h.window.__newkankaClubSnapshot.stale,true);
 });
 
@@ -118,7 +118,7 @@ test('an old field cannot be advertised as fresh automatic data even when the re
   const data=snapshot();
   data.fetched.members=new Date(initialTime-61*60000).toISOString();
   const h=harness({responses:[automatic(data)]});await settle();
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'SON KAYDEDİLEN EA VERİSİ');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'Son kayıt');
   assert.equal(h.nodes.get('eaSync').dataset.state,'warning');
   assert.equal(h.nodes.get('heroGames').textContent,'66');
   assert.match(h.nodes.get('players').innerHTML,/Kargaroff/);
@@ -130,7 +130,7 @@ test('network and HTTP failures preserve the last rendered snapshot and never di
     const previous=h.window.__newkankaClubSnapshot;
     const rendered=['players','matches','rankings','formGraph','playerStatsGrid'].map(id=>h.nodes.get(id).innerHTML);
     await h.refresh();
-    assert.equal(h.nodes.get('eaSyncLabel').textContent,'SON KAYDEDİLEN EA VERİSİ');
+    assert.equal(h.nodes.get('eaSyncLabel').textContent,'Son kayıt');
     assert.equal(h.nodes.get('eaSync').dataset.state,'warning');
     assert.equal(h.nodes.get('heroGames').textContent,'66');
     assert.equal(h.window.__newkankaClubSnapshot,previous);
@@ -148,7 +148,7 @@ test('legacy browser-import responses still render correctly without claiming se
   ]){
     if(legacy.browserImported)delete legacy.data.importMode;
     const h=harness({responses:[legacy]});await settle();
-    assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA İSTATİSTİKLERİ');
+    assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA verileri');
     assert.equal(h.nodes.get('eaSync').dataset.state,'live');
     assert.equal(h.nodes.get('heroGames').textContent,'66');
     assert.equal(h.events.length,1);
@@ -175,7 +175,7 @@ test('a pending request suppresses duplicate visibility refreshes',async()=>{
   h.advance(60000);await h.visibility('hidden');await h.visibility('visible');
   assert.equal(h.calls.length,1);
   release();await settle();
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA OTOMATİK GÜNCELLEME');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA verileri');
   assert.equal(h.nodes.get('eaRefresh').disabled,false);
 });
 
@@ -183,18 +183,18 @@ test('file previews make no network requests or scheduled checks',async()=>{
   const h=harness({protocol:'file:'});await settle();
   assert.equal(h.calls.length,0);assert.equal(h.intervals.length,0);assert.equal(h.listenerCount('visibilitychange'),0);
   assert.equal(h.nodes.get('eaRefresh').disabled,true);
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'YEREL HTML ÖNİZLEMESİ');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA verisi alınamadı');
   assert.equal(h.nodes.get('eaSync').dataset.state,'offline');
   assert.equal(h.nodes.get('heroGames').textContent,'19');
 });
 
 test('first-load failure keeps static club counters but explicitly avoids calling them verified current data',async()=>{
   const h=harness({responses:[new Error('Network unavailable')]});await settle();
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA VERİSİ ŞU AN ALINAMADI');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA verisi alınamadı');
   assert.equal(h.nodes.get('eaSync').dataset.state,'offline');
   assert.equal(h.nodes.get('heroGames').textContent,'19');
   assert.equal(h.window.__newkankaClubSnapshot,undefined);assert.equal(h.events.length,0);
-  assert.match(h.nodes.get('eaSyncDetail').textContent,/güncel olarak doğrulanamadı/);
+  assert.match(h.nodes.get('eaSyncDetail').textContent,/Bağlantı yok/);
 });
 
 test('all three rankings and both awards exclude a 19-match star but retain that player elsewhere, while 20 and 21 matches qualify',async()=>{
@@ -293,7 +293,7 @@ test('last good snapshot survives a full page reload with HTTP 500', async()=>{
   const reloaded=harness({localStore:first.localStore,responses:[{httpStatus:500}]});await settle();
   assert.equal(reloaded.nodes.get('heroGames').textContent,'66');
   assert.equal(reloaded.nodes.get('heroLastScore').textContent,'2 : 1');
-  assert.equal(reloaded.nodes.get('eaSyncLabel').textContent,'SON KAYDEDİLEN EA VERİSİ');
+  assert.equal(reloaded.nodes.get('eaSyncLabel').textContent,'Son kayıt');
   assert.equal(reloaded.window.__newkankaClubSnapshot.stale,true);
 });
 
@@ -308,17 +308,17 @@ test('first visitor sees saved record while slow upstream refresh is still runni
   const timer=[...h.timeouts.values()].find(timer=>timer.ms===1200);
   await timer.callback();await settle();
   assert.equal(h.nodes.get('heroGames').textContent,'66');
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA GÜNCELLENİYOR');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'Kontrol ediliyor…');
   release();await settle();
   assert.equal(h.nodes.get('heroGames').textContent,'67');
-  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA OTOMATİK GÜNCELLEME');
+  assert.equal(h.nodes.get('eaSyncLabel').textContent,'EA verileri');
   assert.equal(h.calls.filter(call=>call.url.includes('saved=1')).length,1);
 });
 
 test('manual refusal shows the last record, specific safe reason and next retry time',async()=>{
   const h=harness({responses:[automatic(),automatic(snapshot(),{refreshState:'cooldown',refreshProblem:'forbidden',fallback:true,stale:true,live:false,nextCheckAt:new Date(initialTime+600000).toISOString()})]});
   await settle();await h.refresh();
-  assert.match(h.nodes.get('eaSyncDetail').textContent,/EA isteği reddetti \(403\)/);
-  assert.match(h.nodes.get('eaSyncDetail').textContent,/Yeni deneme/);
+  assert.match(h.nodes.get('eaSyncDetail').textContent,/EA erişimi reddetti \(403\)/);
+  assert.match(h.nodes.get('eaSync').title,/Yeni deneme/);
   assert.equal(h.nodes.get('heroGames').textContent,'66');
 });

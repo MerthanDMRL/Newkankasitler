@@ -71,7 +71,7 @@ function openEdition(id, changeUrl = true) {
   activeIssue = issue;
   const dialog = paperModal.querySelector('.paper-dialog');
   if (dialog) dialog.dataset.matchMood = issue.result;
-  paperModalLabel.textContent = `KANKA SPOR · ${resultName(issue)} · ${issue.date}`;
+  paperModalLabel.textContent = `KANKASI SPOR GAZETESİ · ${resultName(issue)} · ${issue.date}`;
   paperModalTitle.textContent = issue.title;
   paperModalBody.innerHTML = `<div class="paper-dialog-score">NEWKANKASITLE <b>${issue.goals} : ${issue.conceded}</b> ${esc(issue.opponent)}</div>`+
     issue.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('');

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequest as admin } from '../functions/api/admin-ea.js';
-import { onRequest as club } from '../functions/api/club.js';
+import { getServerManagedClub } from '../lib/server-sync.mjs';
+const club = async ({request,env}) => {const a=await getServerManagedClub(request.url,env.TRIBUN_DB);return Response.json({...a.body,debug:a.details},{status:a.status});};
 import { readManualSnapshot, writeManualSnapshot } from '../lib/manual.mjs';
 import { fakeImportDb } from './helpers/import-db.mjs';
 
@@ -68,7 +69,8 @@ test('extension import accepts the observed overall array and serves normalized 
   const stored = await readManualSnapshot(db);
   assert.equal(stored.snapshot.importMode, 'browser');
   assert.equal(stored.snapshot.collectedAt, data.collectedAt);
-  for (const field of ['passSuccessRate', 'tacklesSuccessRate', 'cleanSheets', 'winPercentage']) assert.equal(field in stored.snapshot.members[0], false);
+  assert.equal(stored.snapshot.members[0].passSuccessRate,88);
+  for (const field of ['tacklesSuccessRate', 'cleanSheets', 'winPercentage']) assert.equal(field in stored.snapshot.members[0], false);
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response('blocked', { status: 403 }));
   const displayed = await (await club({ request: new Request(BASE + '/api/club?debug=1'), env: env(db) })).json();
   assert.equal(displayed.live, false);

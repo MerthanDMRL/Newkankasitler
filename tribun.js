@@ -40,10 +40,7 @@ if(root){
   }
   function avatar(author, type){
     const initials=Array.from(String(author||'NK')).slice(0,2).join('').toLocaleUpperCase('tr-TR');
-    if(type!=='community') {
-      const number=hashName(author)%6+1;
-      return `<img class="kt-avatar kt-avatar-photo" src="./player-${number}.jpg" alt="" loading="lazy" />`;
-    }
+
     const color=hashName(author)%5;
     return `<span class="kt-avatar kt-avatar-person kt-avatar-shade-${color}" aria-hidden="true">${esc(initials)}</span>`;
   }
@@ -59,7 +56,7 @@ if(root){
        `<div class="kt-header"><div class="kt-author"><strong>${esc(p.author)}</strong><small>${esc(accountHandle(p.author))}</small></div><time class="kt-date">${esc(localDate(p.createdAt))}</time></div>`+
        `<div class="kt-type">${label}</div><p class="kt-body">${esc(p.body)}</p>`+
        `<div class="kt-actions"><button type="button" data-reply-to="${esc(p.id)}" aria-expanded="${showReply}">◌ <b>${replies.length}</b> Yorum</button>`+
-       `<button type="button" data-share-id="${esc(p.id)}">↗ Paylaş</button><span>${p.type==='community'?'15 GÜN AKIŞTA':'KANKA FAN KULÜBÜ'}</span></div>`+
+       `<button type="button" data-share-id="${esc(p.id)}">↗ Paylaş</button><span>${p.type==='community'?'15 GÜN AKIŞTA':'KULÜP AKIŞI'}</span></div>`+
        `<div class="kt-replies" ${showReply?'':'hidden'}>${replies.slice(-15).map(c=>`<div class="kt-reply"><span class="kt-reply-avatar">${esc(Array.from(String(c.author||'K')).slice(0,1).join('').toLocaleUpperCase('tr-TR'))}</span><div><strong>${esc(c.author)}</strong><p>${esc(c.body)}</p></div></div>`).join('')}`+
        `<form class="kt-reply-form" data-reply-form="${esc(p.id)}"><input name="replyBody" required minlength="3" maxlength="240" placeholder="Yorumunu yaz…" aria-label="Yorumun"/><button type="submit">GÖNDER ↗</button></form></div></div></div></article>`;
     }).join('');

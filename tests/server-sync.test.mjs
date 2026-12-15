@@ -94,7 +94,7 @@ test('browser snapshot 79 becomes a complete server snapshot 80 and persists its
   const saved = await readManualSnapshot(e.db, { strict: true });
   assert.equal(saved.snapshot.importMode, 'server');
   assert.match(saved.snapshot.source, /sunucudan otomatik/);
-  assert.equal('passSuccessRate' in saved.snapshot.members[0], false);
+  assert.equal(saved.snapshot.members[0].passSuccessRate, 90);
   assert.equal('cleanSheets' in saved.snapshot.members[0], false);
   assert.equal((await e.get()).body.debug.state, 'stored-server');
   assert.equal(e.network.calls.length, 3);

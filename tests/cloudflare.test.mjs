@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {onRequest} from '../functions/api/club.js';
+import {SEED} from '../lib/season-seed.mjs';
 import {fakeImportDb} from './helpers/import-db.mjs';
 
 function setupMock({failing=false}={}) {
@@ -15,9 +16,9 @@ function setupMock({failing=false}={}) {
     if (failing) return new Response('blocked', {status:403});
     const u=String(url);
     let payload={};
-    if (u.includes('overallStats')) payload={2434404:{gamesPlayed:'20',wins:'5',ties:1,losses:14,goals:23}};
+    if (u.includes('overallStats')) payload={2434404:{gamesPlayed:'118',wins:'48',ties:16,losses:54,goals:220}};
     if (u.includes('members/stats')) payload={members:[{name:'Kargaroff', gamesPlayed:'20', goals:'12', assists:'2', ratingAve:'7.2', manOfTheMatch:'3', proOverall:'80'}]};
-    if (u.includes('clubs/matches')) payload=[{matchId:'111',timestamp:1700000000,clubs:{2434404:{goals:'3', goalsAgainst:'1', wins:'1'},2222:{goals:'1',details:{name:'Rakip FC'}}}}];
+    if (u.includes('clubs/matches')) payload=[{matchId:'111',timestamp:SEED.matches[0].timestamp+1,clubs:{2434404:{goals:'3', goalsAgainst:'1', wins:'1'},2222:{goals:'1',details:{name:'Rakip FC'}}}}];
     return Response.json(payload);
   };
   const waits=[];
@@ -35,7 +36,7 @@ test('Cloudflare Pages function caches successful EA data without needing a depl
  assert.equal(firstData.serverManaged,true);
  assert.equal(firstData.sourceMode,'server');
  assert.equal(firstData.live,true);
- assert.equal(firstData.data.overall.played,20);
+ assert.equal(firstData.data.overall.played,118);
  assert.equal(firstData.data.members[0].name,'Kargaroff');
  assert.equal(firstData.data.matches[0].opponent,'Rakip FC');
  assert.equal(env.calls,3);
@@ -48,15 +49,16 @@ test('Cloudflare Pages function caches successful EA data without needing a depl
 test('Cloudflare Pages function fails safely if EA blocks its requests',async ()=>{
  const env=setupMock({failing:true});
  const res=await onRequest(env.context);await env.wait();
- assert.equal(res.status,503);
+ assert.equal(res.status,200);
  const body=await res.json();
- assert.equal(body.ok,false);
+ assert.equal(body.ok,true);
  assert.equal(body.version,10);
  assert.equal(body.fallback,true);
  assert.equal(body.live,false);
- assert.equal(body.sourceMode,null);
+ assert.equal(body.sourceMode,'manual');
+ assert.equal(body.data.overall.played,117);
  assert.equal(env.calls,1);
- const res2=await onRequest(env.context); assert.equal(res2.status,503);
+ const res2=await onRequest(env.context); assert.equal(res2.status,200);
  assert.equal(env.calls,1); // 60 minute denial cooldown
 });
 

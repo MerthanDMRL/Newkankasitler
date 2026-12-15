@@ -16,11 +16,11 @@
     'kargaroff':'player-2.jpg',
     'silentparadisse':'player-3.jpg',
     'loudparadise':'player-4.jpg',
-    'hoffentlich':'player-5.jpg',
+    'hoffentlich':'player-5.jpg','llhoffentlichll':'player-5.jpg','llhoffentlıchll':'player-5.jpg',
     'phantasorisk':'player-6.jpg'
   });
   function photoFor(name) {
-    const key = String(name ?? '').normalize('NFC').trim().toLocaleLowerCase('tr-TR');
+    const key = String(name ?? '').normalize('NFC').trim().toLowerCase();
     return playerPortraits[key] ? './'+playerPortraits[key] : null;
   }
   const legacyNick = {
@@ -357,7 +357,7 @@
     return Number.isFinite(t) && t > 0 ? new Date(t*1000).toLocaleDateString('tr-TR', {timeZone:'Europe/Istanbul', day:'numeric',month:'long',year:'numeric'}) : 'Tarih belirtilmemiş';
   };
   let matches = [], pressIndex=0, group='ALL', cardIndex=0, flipped=false;
-  const selected = () => group === 'ALL' ? matches : matches.filter(m => resultFor(m) === group);
+  const selected = () => group === 'ALL' ? matches.slice(0,5) : matches.slice(0,5).filter(m => m.result === group);
   function renderPress() {
     if (!pressRoot || !pressTabs || !pressContent) return;
     if (matches.length === 0) {
@@ -379,7 +379,7 @@
   function renderStage() {
     if (!stage || !stageFilters || !stageCounter || !stagePrev || !stageNext) return;
     stageFilters.innerHTML=[['ALL','TÜMÜ'],['G','GALİBİYET'],['B','BERABERLİK'],['M','MAĞLUBİYET']].map(([key,label])=>{
-      const count=key==='ALL'?matches.length:matches.filter(m=>resultFor(m)===key).length;
+      const count=key==='ALL'?Math.min(matches.length,5):matches.slice(0,5).filter(m=>m.result===key).length;
       return `<button type="button" data-3d-filter="${key}" aria-pressed="${group===key}" ${count?'':'disabled'}>${label} <span>${count}</span></button>`;
     }).join('');
     const entries=selected();
@@ -398,6 +398,7 @@
       `<span class="match3d-face match3d-front"><span class="match3d-micro">NEWKANKASITLE / 3D SKOR ARENASI</span><span class="match3d-result">${esc(resultNames[code])}</span><span class="match3d-score">${esc(matchLabel(match))}</span><span class="match3d-teams"><b>NEWKANKASITLE</b><em>VS</em><b>${esc(match.opponent || 'Rakip')}</b></span><span class="match3d-field"><span class="match3d-midline"></span><span class="match3d-center-circle"></span></span><span class="match3d-reveal">KARTI ÇEVİR ↻</span></span>`+
       `<span class="match3d-face match3d-back"><span class="match3d-micro">MAÇ DOSYASI / EA FC CLUBS</span><span class="match3d-back-icon" aria-hidden="true">${code==='G'?'🏆':code==='B'?'🤝':code==='M'?'🧤':'📋'}</span><strong>${esc(resultNames[code])}</strong><span class="match3d-back-score">${esc(matchLabel(match))}</span><span class="match3d-back-opponent">${esc(match.opponent || 'Rakip')}</span><span class="match3d-back-date">${esc(safeTime(match.timestamp))}${match.dnf?' · DNF':''}</span><span class="match3d-reveal">SKOR TABLASINA DÖN ↻</span></span>`+
       `</span></button>`;
+    if (window.eliteMatchDetails) window.eliteMatchDetails(match);
   }
   if(pressTabs) pressTabs.addEventListener('click', event=>{
     const btn=event.target.closest('[data-press-match]');if(!btn)return;
