@@ -22,12 +22,13 @@ function request(body, { origin = EXTENSION, hash = HASH, method = 'POST', heade
 }
 const post = (db, body, options) => admin({ request: request(body, options), env: env(db) });
 
-test('public discovery advertises V8 without creating tables or exposing credentials', async () => {
+test('public discovery advertises V10 without creating tables or exposing credentials', async () => {
   const db = fakeImportDb({ tableExists: false });
   const response = await admin({ request: new Request(BASE + '/api/admin-ea'), env: env(db) });
   assert.equal(response.status, 200);
   const info = await response.json();
-  assert.equal(info.version, 8);
+  assert.equal(info.version, 10);
+  assert.equal(info.serverManaged, true);
   assert.equal(info.browserImport, true);
   assert.equal(info.configured, true);
   assert.equal(info.ready, false);
@@ -68,13 +69,16 @@ test('extension import accepts the observed overall array and serves normalized 
   assert.equal(stored.snapshot.importMode, 'browser');
   assert.equal(stored.snapshot.collectedAt, data.collectedAt);
   for (const field of ['passSuccessRate', 'tacklesSuccessRate', 'cleanSheets', 'winPercentage']) assert.equal(field in stored.snapshot.members[0], false);
-  t.mock.method(globalThis, 'fetch', () => { throw Error('Must serve D1 without an EA request'); });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response('blocked', { status: 403 }));
   const displayed = await (await club({ request: new Request(BASE + '/api/club?debug=1'), env: env(db) })).json();
   assert.equal(displayed.live, false);
   assert.equal(displayed.browserImported, true);
   assert.equal(displayed.manual, false);
-  assert.equal(displayed.stale, false);
-  assert.equal(displayed.debug.state, 'browser-import');
+  assert.equal(displayed.sourceMode, 'browser');
+  assert.equal(displayed.stale, true);
+  assert.equal(displayed.fallback, true);
+  assert.equal(displayed.debug.state, 'fetch-failed');
+  assert.equal(fetchMock.mock.callCount(), 3);
   assert.equal(displayed.data.overall.played, 66);
 });
 
@@ -144,7 +148,7 @@ test('browser regressions are blocked while an explicit manual season reset rema
   assert.equal(saved.snapshot.importMode, 'manual');
 });
 
-test('stale or invalid capture times are rejected; saved data becomes stale without a refetch', async t => {
+test('stale capture times are rejected and old imported data remains available after EA failure', async t => {
   const db = fakeImportDb();
   assert.equal((await post(db, payload({ collectedAt: 'invalid' }))).status, 400);
   assert.equal((await post(db, payload({ collectedAt: new Date(Date.now() - 31 * 60_000).toISOString() }))).status, 409);
@@ -155,11 +159,13 @@ test('stale or invalid capture times are rejected; saved data becomes stale with
   snapshot.fetched = { overall: oldTime, members: oldTime, matches: oldTime };
   snapshot.fetchedAt = oldTime;
   db.state.record.data_json = JSON.stringify(snapshot);
-  t.mock.method(globalThis, 'fetch', () => { throw Error('No EA request'); });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response('blocked', { status: 403 }));
   const displayed = await (await club({ request: new Request(BASE + '/api/club'), env: env(db) })).json();
   assert.equal(displayed.stale, true);
   assert.equal(displayed.data.overall.played, 66);
   assert.equal(displayed.browserImported, true);
+  assert.equal(displayed.fallback, true);
+  assert.equal(fetchMock.mock.callCount(), 3);
 });
 
 test('D1 setup, read and write failures cannot be reported as a successful import', async t => {
@@ -179,10 +185,13 @@ test('D1 setup, read and write failures cannot be reported as a successful impor
   const failedRead = await post(db, payload());
   assert.equal(failedRead.status, 503);
   assert.equal((await failedRead.text()).includes('private diagnostic'), false);
-  t.mock.method(globalThis, 'fetch', () => { throw Error('No EA fallback on D1 failure'); });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response('blocked', { status: 403 }));
   const publicResponse = await club({ request: new Request(BASE + '/api/club?debug=1'), env: env(db) });
   assert.equal(publicResponse.status, 503);
-  assert.equal((await publicResponse.json()).debug.state, 'import-storage-unavailable');
+  const publicBody = await publicResponse.json();
+  assert.equal(publicBody.debug.state, 'storage-unavailable');
+  assert.match(publicBody.debug.storageWarning, /D1_READ_FAILED/);
+  assert.equal(fetchMock.mock.callCount(), 0);
   assert.deepEqual(db.state.record, before);
 });
 

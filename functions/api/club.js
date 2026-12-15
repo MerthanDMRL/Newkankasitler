@@ -11,9 +11,8 @@ const json = (body, status = 200) => Response.json(body, {
 });
 
 export async function onRequest({ request, env }) {
-  if (request.method !== 'GET') return json({ ok: false, version: 9, serverManaged: true, message: 'Method not allowed' }, 405);
-  // refresh=1 intentionally follows the same 15-minute freshness / 10-minute
-  // failure cooldown policy as every other public request.
+  if (request.method !== 'GET') return json({ ok: false, version: 10, serverManaged: true, message: 'Method not allowed' }, 405);
+  // refresh=1 bypasses hourly freshness, subject to shared anti-spam/cooldown.
   const answer = await getServerManagedClub(request.url, env?.TRIBUN_DB);
   const debug = new URL(request.url).searchParams.get('debug') === '1';
   return json({ ...answer.body, ...(debug ? { debug: answer.details } : {}) }, answer.status);

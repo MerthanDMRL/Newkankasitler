@@ -53,9 +53,9 @@ test('A broad sample of matches yields substantially different questions and ans
     assert.ok(a.size>=14,`${tag}: only ${a.size} distinct answers`);
   }
 });
-test('V6 site still includes original news popup and press-room', () => {
+test('Press room remains after opening news removal', () => {
   const html=fs.readFileSync(new URL('../index.html', import.meta.url),'utf8');
-  for(const element of ['pressRoom','pressTabs','pressContent','gundem-popup.js','extras-v5.js']) assert.ok(html.includes(element),element);
+  for(const element of ['pressRoom','pressTabs','pressContent','extras-v5.js']) assert.ok(html.includes(element),element);
   const code=fs.readFileSync(new URL('../scripts/build.mjs', import.meta.url),'utf8');
-  for(const asset of ['gundem-kadro.webp','gundem-popup.css','gundem-popup.js','extras-v5.js']) assert.ok(code.includes(asset),asset);
+  for(const asset of ['extras-v5.js']) assert.ok(code.includes(asset),asset);
 });

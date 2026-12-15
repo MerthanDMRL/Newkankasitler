@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {onRequest} from '../functions/api/club.js';
+import {fakeImportDb} from './helpers/import-db.mjs';
 
 function setupMock({failing=false}={}) {
   const saved = new Map();
@@ -20,7 +21,7 @@ function setupMock({failing=false}={}) {
     return Response.json(payload);
   };
   const waits=[];
-  const context = {request:new Request('https://newkankasitle.pages.dev/api/club'),waitUntil:p=>waits.push(p)};
+  const context = {request:new Request('https://newkankasitle.pages.dev/api/club'),env:{TRIBUN_DB:fakeImportDb()},waitUntil:p=>waits.push(p)};
   return {saved, get calls(){return calls;}, context, async wait(){await Promise.all(waits.splice(0))}};
 }
 
@@ -30,6 +31,10 @@ test('Cloudflare Pages function caches successful EA data without needing a depl
  assert.equal(first.status,200);
  const firstData=await first.json();
  assert.equal(firstData.ok,true);
+ assert.equal(firstData.version,10);
+ assert.equal(firstData.serverManaged,true);
+ assert.equal(firstData.sourceMode,'server');
+ assert.equal(firstData.live,true);
  assert.equal(firstData.data.overall.played,20);
  assert.equal(firstData.data.members[0].name,'Kargaroff');
  assert.equal(firstData.data.matches[0].opponent,'Rakip FC');
@@ -44,7 +49,12 @@ test('Cloudflare Pages function fails safely if EA blocks its requests',async ()
  const env=setupMock({failing:true});
  const res=await onRequest(env.context);await env.wait();
  assert.equal(res.status,503);
- assert.equal((await res.json()).ok,false);
+ const body=await res.json();
+ assert.equal(body.ok,false);
+ assert.equal(body.version,10);
+ assert.equal(body.fallback,true);
+ assert.equal(body.live,false);
+ assert.equal(body.sourceMode,null);
  assert.equal(env.calls,3);
  const res2=await onRequest(env.context); assert.equal(res2.status,503);
  assert.equal(env.calls,3); // 10 minute failure cooldown

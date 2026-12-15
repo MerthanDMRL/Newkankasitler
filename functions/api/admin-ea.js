@@ -1,7 +1,7 @@
 /** Authenticated EA import from the site's admin page or its browser helper. */
 import { assembleManualSnapshot, ensureManualStorage, ImportError, readManualSnapshot, writeManualSnapshot } from '../../lib/manual.mjs';
 
-const VERSION = 9;
+const VERSION = 10;
 const MAX_BODY_BYTES = 450_000;
 const extensionOrigin = request => {
   const origin = request.headers.get('Origin') || '';

@@ -1,4 +1,4 @@
-/* Newkankasitle V9 administrator page. Automatic EA collection with optional imports. */
+/* Newkankasitle V10 administrator page. Automatic EA collection with optional imports. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -44,8 +44,8 @@
       const data = await request();
       if (!data.browserImport) {
         byId('status').textContent = 'Yönetici servisi güncellemesi henüz yayında değil.';
-      } else if (data.version < 9 || !data.serverManaged) {
-        byId('status').textContent = 'V9 güncellemesi henüz tamamlanmadı; önceki aktarım servisi çalışıyor.';
+      } else if (data.version < 10 || !data.serverManaged) {
+        byId('status').textContent = 'V10 güncellemesi henüz tamamlanmadı; önceki aktarım servisi çalışıyor.';
       } else if (!data.configured) {
         byId('status').textContent = data.message || 'TRIBUN_DB bağlantısı ve EA_ADMIN_KEY şifresini kontrol et.';
       } else {

@@ -1,4 +1,4 @@
-/* Newkankasitle V9 EA FC Clubs statistics — minimum 20 appearances for awards/rankings.
+/* Newkankasitle V10 EA FC Clubs statistics — minimum 20 appearances for awards/rankings.
  * Pages refreshes EA data and retains the last verified snapshot on failures.
  */
 (() => {
@@ -19,6 +19,26 @@
   let playersExpanded = false;
   let busy = false;
   let lastAttemptAt = 0;
+  let retryTimer = null;
+  let pendingPolls = 0;
+  const LOCAL_KEY = 'newkankasitle:ea:last-confirmed:v10';
+  const isSnapshot = data => data && String(data.clubId) === '2434404' && data.platform === 'common-gen5' &&
+    Number.isFinite(Date.parse(data.fetchedAt)) && Number.isSafeInteger(data.overall?.played) && data.overall.played >= 0 &&
+    Array.isArray(data.members) && data.members.length <= 100 && Array.isArray(data.matches) && data.matches.length <= 10;
+  function saveLocal(data) {
+    if (!isSnapshot(data)) return;
+    try { window.localStorage?.setItem(LOCAL_KEY, JSON.stringify(data)); } catch { /* browser storage optional */ }
+  }
+  function loadLocal() {
+    try {
+      const value = JSON.parse(window.localStorage?.getItem(LOCAL_KEY) || 'null');
+      return isSnapshot(value) ? value : null;
+    } catch { return null; }
+  }
+  function renderSafely(label, fn) {
+    try { fn(); } catch (error) { console.warn('EA display section:', label, error); }
+  }
+
   const text = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nf = new Intl.NumberFormat(language);
   const asNumber = (value) => typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -246,14 +266,18 @@
     const matches = Array.isArray(snapshot.matches) ? snapshot.matches : null;
     if (members) {
       confirmedPlayers = members;
-      renderPlayers(members, playersExpanded);
-      renderRankings(members);
-      renderPlayerDetails(members);
-      renderMVP(members);
+      renderSafely('players', () => renderPlayers(members, playersExpanded));
+      renderSafely('rankings', () => renderRankings(members));
+      renderSafely('player-details', () => renderPlayerDetails(members));
+      renderSafely('MVP', () => renderMVP(members));
     }
-    renderOverview(overall, members ? members.length : null);
-    renderHeroOverview(overall);
-    if (matches) { renderMatches(matches); renderFormGraph(matches); renderHeroMatch(matches); }
+    renderSafely('overview', () => renderOverview(overall, members ? members.length : null));
+    renderSafely('hero-overview', () => renderHeroOverview(overall));
+    if (matches) {
+      renderSafely('matches', () => renderMatches(matches));
+      renderSafely('form', () => renderFormGraph(matches));
+      renderSafely('hero-match', () => renderHeroMatch(matches));
+    }
     const errors = Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
     const hasData = [overall, members, matches].some(v => v !== null && v !== undefined);
     if (!hasData) throw new Error('EA data missing');
@@ -261,7 +285,7 @@
     let detail = `Son ba\u015far\u0131l\u0131 kontrol: ${dateTime(snapshot.fetchedAt)} (TS\u0130)`;
     const automatic = connection.serverManaged === true;
     const serverSource = connection.sourceMode === 'server' || snapshot.importMode === 'server';
-    const ageLimit = automatic ? 15 * 60_000 : 90 * 60_000;
+    const ageLimit = automatic ? (connection.refreshIntervalMinutes || 60) * 60_000 : 90 * 60_000;
     const oldFields = ['overall', 'members', 'matches'].some(section => {
       const when = Date.parse(snapshot.fetched?.[section] || snapshot.fetchedAt || '');
       return !Number.isFinite(when) || Date.now() - when > ageLimit;
@@ -269,10 +293,19 @@
     if (automatic) {
       const currentServerData = serverSource && connection.live === true && !connection.fallback && !stale && !oldFields && !errors.length;
       detail = `Son başarılı EA kontrolü: ${dateTime(snapshot.fetchedAt)} (TSİ)`;
-      if (currentServerData) {
-        setStatus('live', 'EA OTOMATİK GÜNCELLEME', detail);
+      const when = connection.nextCheckAt ? ` · ${currentServerData && connection.refreshState !== 'rate-limited' ? 'Sonraki otomatik kontrol' : 'Yeni deneme'}: ${dateTime(connection.nextCheckAt)} (TSİ)` : '';
+      const problems = { forbidden: 'EA isteği reddetti (403).', 'rate-limit': 'EA istek sınırı (429).', timeout: 'EA bağlantısı zaman aşımına uğradı.', storage: 'Veritabanı geçici olarak kullanılamıyor.', upstream: 'EA yanıtı tamamlanamadı.' };
+      const problem = problems[connection.refreshProblem] || '';
+      const state = connection.refreshState;
+      if (state === 'refreshing') {
+        setStatus('loading', 'EA GÜNCELLENİYOR', `Son kayıt: ${dateTime(snapshot.fetchedAt)} (TSİ) · Sunucu güncelleme yapıyor.`);
+      } else if (state === 'rate-limited') {
+        setStatus(currentServerData ? 'live' : 'warning', currentServerData ? 'EA OTOMATİK GÜNCELLEME' : 'SON KAYDEDİLEN EA VERİSİ',
+          detail + ' · Yeni sorgu için kısa koruma aralığı.' + when);
+      } else if (currentServerData) {
+        setStatus('live', 'EA OTOMATİK GÜNCELLEME', detail + when);
       } else {
-        detail = `Son kayıt: ${dateTime(snapshot.fetchedAt)} (TSİ) · Kayıtlı bilgiler gösteriliyor; otomatik kontrol yeniden denenecek.`;
+        detail = `Son kayıt: ${dateTime(snapshot.fetchedAt)} (TSİ) · Kayıtlı bilgiler gösteriliyor; otomatik kontrol yeniden denenecek.` + (problem ? ' ' + problem : '') + when;
         setStatus('warning', 'SON KAYDEDİLEN EA VERİSİ', detail);
       }
     } else if (browserImported) {
@@ -301,32 +334,67 @@
     };
   }
 
+  async function fetchClub(query, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch('/api/club?' + query + 'v=' + Date.now(), { cache: 'no-store', signal: controller.signal });
+      const body = await response.json();
+      if (!body || typeof body !== 'object') throw new Error(`HTTP ${response.status}`);
+      if (!response.ok && body.ok !== false) throw new Error(`HTTP ${response.status}`);
+      return body;
+    } finally { clearTimeout(timer); }
+  }
+  // First-time visitors can see the D1 last-good record while a slow EA
+  // refresh is running. This separate read never starts another EA request.
+  async function showSavedWhileLoading() {
+    if (hasVerifiedLive) return;
+    try {
+      const body = await fetchClub('saved=1&', 8000);
+      if (!hasVerifiedLive && body.ok && isSnapshot(body.data)) {
+        saveLocal(body.data);
+        applySnapshot(body.data, true, false, false, { ...body, live: false, fallback: true, refreshState: busy ? 'refreshing' : 'saved-only' });
+      }
+    } catch { /* primary request still handles the actual connection */ }
+  }
+  function pollAfterRefresh() {
+    if (retryTimer || pendingPolls >= 6) return;
+    pendingPolls++;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (document.visibilityState === 'visible') loadData(false);
+    }, 5000);
+  }
   async function loadData(force = false) {
     if (busy) return;
     busy = true;
+    if (force) pendingPolls = 0;
     lastAttemptAt = Date.now();
     refreshButton.disabled = true;
-    if (!confirmedPlayers && !document.querySelector('#eaSync[data-state="live"]')) {
-      setStatus('loading', 'EA BA\u011eLANTISI KONTROL ED\u0130L\u0130YOR', 'EA kul\u00fcp veri servisine ba\u011flan\u0131l\u0131yor...');
-    }
+    refreshButton.textContent = 'Kontrol ediliyor…';
+    setStatus('loading', 'EA BAĞLANTISI KONTROL EDİLİYOR', hasVerifiedLive
+      ? 'Son kayıt ekranda kalır; EA kontrolü yapılıyor.' : 'Son kayıt yükleniyor; EA kontrolü yapılıyor.');
+    const savedTimer = !hasVerifiedLive ? setTimeout(showSavedWhileLoading, 1200) : null;
     try {
-      const url = '/api/club' + (force ? '?refresh=1' : '?') + (force ? '&' : '') + 'v=' + Date.now();
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
-      let body;
-      try {
-        const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        body = await response.json();
-      } finally { clearTimeout(timer); }
-      if (!body?.ok || !body.data) throw new Error('No verified data returned');
+      // EA can take two 12-second attempts. Browser timeout must be longer.
+      const body = await fetchClub(force ? 'refresh=1&' : '', 40000);
+      if (body.refreshState === 'refreshing') pollAfterRefresh();
+      else { pendingPolls = 0; if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
+      if (!body.ok || !isSnapshot(body.data)) {
+        if (body.refreshState === 'refreshing') {
+          setStatus('loading', 'EA GÜNCELLENİYOR', 'Sunucu yeni veriyi almaya çalışıyor.');
+          return;
+        }
+        throw new Error(body.message || 'No verified data returned');
+      }
+      saveLocal(body.data);
       applySnapshot(body.data, Boolean(body.stale), Boolean(body.manual),
         Boolean(body.browserImported || body.data.importMode === 'browser'), body);
     } catch (error) {
-      // Never falsely claim the old static numbers are current EA data.
       if (hasVerifiedLive) {
-        setStatus('warning', 'SON KAYDED\u0130LEN EA VER\u0130S\u0130', 'Yeni kontrol yap\u0131lamad\u0131; son ba\u015far\u0131l\u0131 veriler g\u00f6steriliyor.');
+        setStatus('warning', 'SON KAYDEDİLEN EA VERİSİ', 'Yeni kontrol yapılamadı; son başarılı veriler gösteriliyor.');
       } else {
+        // Do not show the old demonstration statistics as live data.
         renderRankings([], 'Oyuncu verileri alınamadı.');
         renderMVP([], 'Oyuncu verileri alınamadı.');
         setStatus('offline', 'EA VERİSİ ŞU AN ALINAMADI',
@@ -334,8 +402,10 @@
       }
       console.warn('EA sync display fallback:', error);
     } finally {
+      if (savedTimer !== null) clearTimeout(savedTimer);
       busy = false;
       refreshButton.disabled = false;
+      refreshButton.textContent = 'Yeniden Kontrol Et';
     }
   }
 
@@ -354,6 +424,8 @@
     refreshButton.disabled = true;
     return;
   }
+  const previousLocal = loadLocal();
+  if (previousLocal) applySnapshot(previousLocal, true, false, false, { serverManaged: true, live: false, fallback: true });
   loadData(false);
   setInterval(() => { if (document.visibilityState === 'visible') loadData(false); }, 5 * 60_000);
   document.addEventListener('visibilitychange', () => {
